@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>体育 振り返り学習カード作成 | EDU STATION</title>
+  <meta name="description" content="小学校の体育で使える振り返り学習カード作成Webアプリ。1時間2試合対応・セル結合/分解・京都市スタンダード準拠の種目別例示・A4縦横印刷＆PDF保存に対応。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://edu-staition.github.io/pe-reflection-card/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="体育 振り返り学習カード作成 | EDU STATION">
+  <meta property="og:description" content="小学校体育の振り返り学習カードを簡単作成・印刷できるWebアプリ。">
+  <meta property="og:url" content="https://edu-staition.github.io/pe-reflection-card/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- 折りたたみ可能な操作パネル（左端） -->
+    <aside class="control-panel" id="controlPanel" aria-label="カード設定パネル">
+      <div class="panel-inner">
+        <header class="panel-header">
+          <div class="panel-title-group">
+            <h1 class="panel-title">体育 学習カード作成</h1>
+            <span class="save-badge" id="saveStatus" aria-live="polite">自動保存済み</span>
+          </div>
+          <button
+            type="button"
+            class="panel-close-btn"
+            id="panelCloseBtn"
+            aria-label="操作パネルを隠す"
+            title="操作パネルを隠す"
+          >
+            <span aria-hidden="true">◀</span> 隠す
+          </button>
+        </header>
+
+        <!-- パネル切替タブ（5タブ・ボタンUI） -->
+        <nav class="panel-tabs" role="tablist" aria-label="機能切替タブ">
+          <button type="button" class="panel-tab is-active" role="tab" data-tab="basic" aria-selected="true">
+            基本
+          </button>
+          <button type="button" class="panel-tab" role="tab" data-tab="parts" aria-selected="false">
+            パーツ
+          </button>
+          <button type="button" class="panel-tab" role="tab" data-tab="unit" aria-selected="false">
+            単元
+          </button>
+          <button type="button" class="panel-tab" role="tab" data-tab="reflect" aria-selected="false">
+            振り返り
+          </button>
+          <button type="button" class="panel-tab" role="tab" data-tab="save" aria-selected="false">
+            保存
+          </button>
+        </nav>
+
+        <div class="panel-body">
+          <!-- ==================== TAB 1: 基本・テンプレート ==================== -->
+          <div class="tab-pane is-active" data-tab-pane="basic" role="tabpanel">
+            <!-- 初期テンプレート -->
+            <section class="control-section" aria-labelledby="sec-templates">
+              <h2 class="section-heading" id="sec-templates">初期テンプレート</h2>
+              <p class="helper-text">読み込み後もすべての項目を自由に編集できます</p>
+              <div class="template-list">
+                <button type="button" class="template-card" data-template="ball">
+                  <span class="tpl-title">① ボール運動</span>
+                  <span class="tpl-desc">A4横・1時間2試合・得点記録・2時間ごと振り返り結合</span>
+                </button>
+                <button type="button" class="template-card" data-template="apparatus">
+                  <span class="tpl-title">② 器械運動</span>
+                  <span class="tpl-desc">A4縦・めあて・気をつけること・技のポイント＆振り返り</span>
+                </button>
+                <button type="button" class="template-card" data-template="track">
+                  <span class="tpl-title">③ 陸上運動（幅跳び・高跳び・リレー等）</span>
+                  <span class="tpl-desc">A4縦・目標記録(m)/タイム(秒)・めあて・ふりかえり</span>
+                </button>
+                <button type="button" class="template-card" data-template="simple">
+                  <span class="tpl-title">④ シンプル汎用型</span>
+                  <span class="tpl-desc">A4縦・めあて＆ふりかえり中心のすっきり構成</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- 用紙の向き -->
+            <section class="control-section" aria-labelledby="sec-orientation">
+              <h2 class="section-heading" id="sec-orientation">用紙の向き</h2>
+              <div class="chip-group chip-group-2" role="group" aria-label="用紙の向き">
+                <button type="button" class="chip-btn" data-orientation="portrait" aria-pressed="true">
+                  <span class="icon-paper icon-portrait" aria-hidden="true"></span>
+                  <span>A4 たて</span>
+                </button>
+                <button type="button" class="chip-btn" data-orientation="landscape" aria-pressed="false">
+                  <span class="icon-paper icon-landscape" aria-hidden="true"></span>
+                  <span>A4 よこ</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- 授業時数 -->
+            <section class="control-section" aria-labelledby="sec-hours">
+              <h2 class="section-heading" id="sec-hours">授業時数</h2>
+              <div class="chip-group chip-group-5" role="group" aria-label="授業時数（4〜8時間）">
+                <button type="button" class="chip-btn" data-hours="4" aria-pressed="false">4時間</button>
+                <button type="button" class="chip-btn" data-hours="5" aria-pressed="false">5時間</button>
+                <button type="button" class="chip-btn" data-hours="6" aria-pressed="true">6時間</button>
+                <button type="button" class="chip-btn" data-hours="7" aria-pressed="false">7時間</button>
+                <button type="button" class="chip-btn" data-hours="8" aria-pressed="false">8時間</button>
+              </div>
+            </section>
+
+            <!-- 1時間の試合数 -->
+            <section class="control-section" aria-labelledby="sec-matches">
+              <div class="section-heading-row">
+                <h2 class="section-heading" id="sec-matches">試合数（1時間あたり）</h2>
+                <span class="section-status" id="matchModeStatus">すべて 1試合</span>
+              </div>
+              <div class="chip-group chip-group-2" role="group" aria-label="全時間の試合数一括切替">
+                <button type="button" class="chip-btn" id="allOneMatchBtn" data-all-matches="1">
+                  すべて 1試合
+                </button>
+                <button type="button" class="chip-btn" id="allTwoMatchBtn" data-all-matches="2">
+                  すべて 2試合
+                </button>
+              </div>
+              <div class="per-hour-matches">
+                <p class="helper-text">時間ごとの個別切替（タップで 1試合 ⇄ 2試合）</p>
+                <div class="hour-match-chips" id="hourMatchChips" role="group" aria-label="時間ごとの試合数設定">
+                  <!-- JSで動的生成 -->
+                </div>
+              </div>
+            </section>
+
+            <!-- 印刷色・表示サイズ・リセット -->
+            <section class="control-section" aria-labelledby="sec-tools">
+              <h2 class="section-heading" id="sec-tools">印刷色・表示サイズ</h2>
+              <div class="chip-group chip-group-2" role="group" aria-label="印刷カラーモード">
+                <button type="button" class="chip-btn chip-btn-sm" data-color-mode="mono" aria-pressed="true">
+                  モノクロ印刷
+                </button>
+                <button type="button" class="chip-btn chip-btn-sm" data-color-mode="color" aria-pressed="false">
+                  カラーモード
+                </button>
+              </div>
+              <div class="chip-group chip-group-3" role="group" aria-label="キャンバス表示サイズ">
+                <button type="button" class="chip-btn chip-btn-sm" data-zoom="fit" aria-pressed="true">画面にfit</button>
+                <button type="button" class="chip-btn chip-btn-sm" data-zoom="100" aria-pressed="false">標準 100%</button>
+                <button type="button" class="chip-btn chip-btn-sm" data-zoom="120" aria-pressed="false">拡大 120%</button>
+              </div>
+              <button type="button" class="action-btn action-btn-danger" id="resetBtn">
+                初期状態に戻す
+              </button>
+            </section>
+          </div>
+
+          <!-- ==================== TAB 2: パーツ追加 ==================== -->
+          <div class="tab-pane" data-tab-pane="parts" role="tabpanel" hidden>
+            <section class="control-section" aria-labelledby="sec-parts-guide">
+              <h2 class="section-heading" id="sec-parts-guide">パーツを自由に追加</h2>
+              <p class="helper-text">
+                <strong>タップ</strong>で追加、または中央のシートへ<strong>ドラッグ＆ドロップ</strong>できます。シート上の見出しをタップすると並び替え・削除ができます。
+              </p>
+
+              <!-- 基本記録 -->
+              <div class="part-group">
+                <h3 class="part-group-title">基本記録（表の列）</h3>
+                <div class="part-chips">
+                  <button type="button" class="part-chip" draggable="true" data-part-kind="column" data-part-type="date">
+                    <span class="part-plus">＋</span> 日付
+                  </button>
+                  <button type="button" class="part-chip" draggable="true" data-part-kind="column" data-part-type="goal">
+                    <span class="part-plus">＋</span> めあて
+                  </button>
+                  <button type="button" class="part-chip" draggable="true" data-part-kind="column" data-part-type="caution">
+                    <span class="part-plus">＋</span> 気をつけること
+                  </button>
+                  <button type="button" class="part-chip" draggable="true" data-part-kind="column" data-part-type="reflection">
+                    <span class="part-plus">＋</span> ふりかえり（記述欄）
+                  </button>
+                </div>
+              </div>
+
+              <!-- 陸上運動系（記録・タイム目標） -->
+              <div class="part-group">
+                <div class="part-group-head">
+                  <h3 class="part-group-title">陸上運動系（各時間の目標記録）</h3>
+                  <span class="mini-tag">m / 秒</span>
+                </div>
+                <div class="part-chips">
+                  <button type="button" class="part-chip" draggable="true" data-part-kind="column" data-part-type="targetDist">
+                    <span class="part-plus">＋</span> 目標記録（m）〔幅跳び・高跳び〕
+                  </button>
+                  <button type="button" class="part-chip" draggable="true" data-part-kind="column" data-part-type="targetTime">
+                    <span class="part-plus">＋</span> 目標タイム（秒）〔リレー・ハードル〕
+                  </button>
+                </div>
+              </div>
+
+              <!-- ゲーム・ボール運動系 -->
+              <div class="part-group">
+                <div class="part-group-head">
+                  <h3 class="part-group-title">ゲーム・ボール運動系（表の列）</h3>
+                  <span class="mini-tag">2試合連動</span>
+                </div>
+                <div class="part-chips">
+                  <button type="button" class="part-chip" draggable="true" data-part-kind="column" data-part-type="opponent">
+                    <span class="part-plus">＋</span> 対戦相手（チーム名）
+                  </button>
+                  <button type="button" class="part-chip" draggable="true" data-part-kind="column" data-part-type="score">
+                    <span class="part-plus">＋</span> 自分の得点／チーム得点
+                  </button>
+                  <button type="button" class="part-chip" draggable="true" data-part-kind="column" data-part-type="result">
+                    <span class="part-plus">＋</span> 勝ち負け（○・△・×）
+                  </button>
+                </div>
+              </div>
+
+              <!-- 評価・交流系 -->
+              <div class="part-group">
+                <h3 class="part-group-title">評価・交流系（列／下部ブロック）</h3>
+                <div class="part-chips">
+                  <button type="button" class="part-chip" draggable="true" data-part-kind="column" data-part-type="eval">
+                    <span class="part-plus">＋</span> 自己評価（◎○△）
+                  </button>
+                  <button type="button" class="part-chip" draggable="true" data-part-kind="column" data-part-type="evalStar">
+                    <span class="part-plus">＋</span> 自己評価（☆☆☆）
+                  </button>
+                  <button type="button" class="part-chip part-chip-block" draggable="true" data-part-kind="block" data-part-type="friendMsg">
+                    <span class="part-plus">＋</span> 友だちからのメッセージ欄
+                  </button>
+                  <button type="button" class="part-chip part-chip-block" draggable="true" data-part-kind="block" data-part-type="teacherComment">
+                    <span class="part-plus">＋</span> 先生からのコメント欄
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 現在の列の並び替え・削除 -->
+            <section class="control-section" aria-labelledby="sec-col-order">
+              <h2 class="section-heading" id="sec-col-order">現在の表の列（並び替え・削除）</h2>
+              <div class="active-parts-list" id="activeColumnsList">
+                <!-- JSで動的生成 -->
+              </div>
+            </section>
+          </div>
+
+          <!-- ==================== TAB 3: 単元・めあて ==================== -->
+          <div class="tab-pane" data-tab-pane="unit" role="tabpanel" hidden>
+            <section class="control-section" aria-labelledby="sec-unit-select">
+              <h2 class="section-heading" id="sec-unit-select">単元（種目）を選ぶ</h2>
+              <p class="helper-text">
+                種目を選ぶと、ワークシート内の「京都市スタンダード例示」が自動で切り替わります（幅跳び・高跳びは目標m欄、リレー・ハードル走は目標秒欄も連動）。
+              </p>
+              <div class="unit-chip-grid" id="unitChipGrid" role="group" aria-label="体育の単元選択">
+                <!-- JSで動的生成 -->
+              </div>
+            </section>
+
+            <section class="control-section" aria-labelledby="sec-guide-box-ctrl">
+              <div class="section-heading-row">
+                <h2 class="section-heading" id="sec-guide-box-ctrl">シート内の例示欄（京都市スタンダード）</h2>
+                <span class="section-status" id="guideVisibleBadge">表示中</span>
+              </div>
+              <p class="helper-text">
+                ワークシート上部の例示欄は、挿入後もタップして自由に加筆・修正できます。
+              </p>
+              <div class="chip-group chip-group-2">
+                <button type="button" class="chip-btn chip-btn-sm" id="toggleGuideBoxBtn" aria-pressed="true">
+                  例示欄を表示
+                </button>
+                <button type="button" class="chip-btn chip-btn-sm" id="reapplyStandardGuideBtn">
+                  標準例示を再挿入
+                </button>
+              </div>
+            </section>
+
+            <section class="control-section" aria-labelledby="sec-goal-presets">
+              <div class="section-heading-row">
+                <h2 class="section-heading" id="sec-goal-presets">「めあて」キーワード</h2>
+                <span class="section-status" id="goalCategoryBadge">ボール運動系</span>
+              </div>
+              <div class="insert-target-bar" id="goalTargetInfo">
+                挿入先：1時間目「めあて」
+              </div>
+              <p class="helper-text">
+                タップで挿入先へ入力、または入れたい枠へ直接ドラッグ＆ドロップできます（自由編集OK）。
+              </p>
+              <div class="preset-chip-list" id="goalPresetChips">
+                <!-- JSで動的生成 -->
+              </div>
+            </section>
+          </div>
+
+          <!-- ==================== TAB 4: ふりかえり＆セル結合 ==================== -->
+          <div class="tab-pane" data-tab-pane="reflect" role="tabpanel" hidden>
+            <section class="control-section" aria-labelledby="sec-reflect-points">
+              <h2 class="section-heading" id="sec-reflect-points">振り返りのポイント挿入</h2>
+              <div class="chip-group chip-group-2" role="group" aria-label="挿入場所の選択">
+                <button type="button" class="chip-btn chip-btn-sm" data-reflect-mode="cell" aria-pressed="true">
+                  記述欄の枠内に挿入
+                </button>
+                <button type="button" class="chip-btn chip-btn-sm" data-reflect-mode="header" aria-pressed="false">
+                  列の見出しに挿入
+                </button>
+              </div>
+              <div class="insert-target-bar" id="reflectTargetInfo">
+                挿入先：1時間目「ふりかえり」
+              </div>
+              <div class="preset-chip-list" id="reflectPointChips">
+                <!-- JSで動的生成 -->
+              </div>
+            </section>
+
+            <section class="control-section" aria-labelledby="sec-merge">
+              <h2 class="section-heading" id="sec-merge">セルの結合・分解</h2>
+              <div class="selection-card" id="selectionCard">
+                <div class="selection-info" id="selectionInfo">
+                  キャンバス上の「めあて」「気をつけること」「自己評価」「ふりかえり」セルをタップすると、結合・分解できます。
+                </div>
+                <div class="selection-actions" id="selectionActions">
+                  <button type="button" class="action-btn" id="panelMergeUpBtn" disabled>
+                    ↑ 上と結合
+                  </button>
+                  <button type="button" class="action-btn" id="panelMergeDownBtn" disabled>
+                    ↓ 下と結合
+                  </button>
+                  <button type="button" class="action-btn action-btn-warn" id="panelSplitBtn" disabled>
+                    ✂ 1時間ずつに分解
+                  </button>
+                </div>
+              </div>
+
+              <div class="quick-merge-area">
+                <p class="helper-text">「ふりかえり」欄のまとめ設定</p>
+                <div class="chip-group chip-group-3">
+                  <button type="button" class="chip-btn chip-btn-sm" id="quickSplitAllBtn">
+                    1時間ごと
+                  </button>
+                  <button type="button" class="chip-btn chip-btn-sm" id="quickPairMergeBtn">
+                    2時間ずつ
+                  </button>
+                  <button type="button" class="chip-btn chip-btn-sm" id="quickMergeAllBtn">
+                    すべて結合
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- ==================== TAB 5: 保存・ファイル・マイリスト ==================== -->
+          <div class="tab-pane" data-tab-pane="save" role="tabpanel" hidden>
+            <section class="control-section" aria-labelledby="sec-file-io">
+              <h2 class="section-heading" id="sec-file-io">ファイル保存・再読み込み</h2>
+              <p class="helper-text">
+                全設定・文字・セル結合を <code>.json</code> ファイルに保存し、後から再編集できます。画面へのドラッグ＆ドロップ読み込みにも対応しています。
+              </p>
+              <div class="save-action-stack">
+                <button type="button" class="action-btn action-btn-accent" id="panelSaveAsBtn">
+                  💾 名前をつけて保存（ファイル / マイリスト）
+                </button>
+                <button type="button" class="action-btn" id="panelOpenFileBtn">
+                  📂 保存ファイル (.json) を開く
+                </button>
+              </div>
+            </section>
+
+            <section class="control-section" aria-labelledby="sec-mylist">
+              <div class="section-heading-row">
+                <h2 class="section-heading" id="sec-mylist">マイリスト（この端末に保存）</h2>
+                <span class="section-status" id="myListCountBadge">0件</span>
+              </div>
+              <p class="helper-text">
+                よく使うカードを複数保存して、ワンタップで呼び出し・切り替えができます。
+              </p>
+              <div class="mylist-container" id="myListContainer">
+                <!-- JSで動的生成 -->
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- 常時表示フッター -->
+        <footer class="panel-footer">
+          <button type="button" class="action-btn" id="panelPreviewBtn">
+            👁 プレビュー
+          </button>
+          <button type="button" class="action-btn action-btn-primary" id="printBtn">
+            🖨 PDF保存 / 印刷
+          </button>
+        </footer>
+      </div>
+    </aside>
+
+    <!-- パネルが閉じているときに表示する左端の開くボタン -->
+    <button
+      type="button"
+      class="panel-open-tab"
+      id="panelOpenBtn"
+      aria-label="操作パネルを開く"
+      aria-controls="controlPanel"
+      aria-expanded="true"
+    >
+      <span class="tab-arrow" aria-hidden="true">▶</span>
+      <span class="tab-label">開く</span>
+    </button>
+
+    <!-- 中央メインエリア（大型A4キャンバス） -->
+    <main class="workspace" id="workspace">
+      <!-- 編集時・上部アクションバー -->
+      <div class="workspace-toolbar" id="editToolbar" aria-label="上部ツールバー">
+        <div class="toolbar-group toolbar-left">
+          <button type="button" class="tool-btn" id="topUndoBtn" disabled title="元に戻す (Ctrl+Z)">
+            ↶ 元に戻す
+          </button>
+          <button type="button" class="tool-btn" id="topRedoBtn" disabled title="やり直す (Ctrl+Y)">
+            ↷ やり直す
+          </button>
+          <span class="toolbar-sep" aria-hidden="true"></span>
+          <button type="button" class="tool-btn" id="topSaveAsBtn" title="名前をつけて保存">
+            💾 名前をつけて保存
+          </button>
+          <button type="button" class="tool-btn" id="topOpenFileBtn" title="JSONファイルを開く">
+            📂 開く
+          </button>
+        </div>
+
+        <div class="toolbar-group toolbar-right">
+          <div class="segmented-mini" role="group" aria-label="印刷カラー切替">
+            <button type="button" class="seg-btn" data-color-mode="mono" aria-pressed="true">モノクロ</button>
+            <button type="button" class="seg-btn" data-color-mode="color" aria-pressed="false">カラー</button>
+          </div>
+          <button type="button" class="tool-btn tool-btn-preview" id="topPreviewBtn">
+            👁 印刷プレビュー
+          </button>
+          <button type="button" class="tool-btn tool-btn-primary" id="topPrintBtn">
+            🖨 PDF保存 / 印刷
+          </button>
+          <span class="toolbar-save-mini" id="toolbarSaveStatus">自動保存済み</span>
+        </div>
+      </div>
+
+      <!-- 印刷プレビュー時専用バナー -->
+      <div class="preview-banner" id="previewBanner" hidden role="region" aria-label="印刷プレビュー操作バー">
+        <div class="preview-banner-left">
+          <span class="preview-pill">印刷プレビュー</span>
+          <span class="preview-meta" id="previewMetaText">A4 たて・モノクロ</span>
+        </div>
+        <div class="preview-banner-right">
+          <div class="segmented-mini segmented-dark" role="group" aria-label="印刷カラー切替">
+            <button type="button" class="seg-btn" data-color-mode="mono" aria-pressed="true">モノクロ</button>
+            <button type="button" class="seg-btn" data-color-mode="color" aria-pressed="false">カラー</button>
+          </div>
+          <button type="button" class="tool-btn tool-btn-accent" id="previewPrintBtn">
+            🖨 PDF保存 / 印刷
+          </button>
+          <button type="button" class="tool-btn tool-btn-exit" id="exitPreviewBtn">
+            ✕ 編集に戻る
+          </button>
+        </div>
+      </div>
+
+      <div class="canvas-scroll-area" id="canvasScrollArea">
+        <div class="sheet-stage" id="sheetStage">
+          <!-- A4用紙本体（印刷対象） -->
+          <article
+            class="a4-sheet orientation-portrait mode-mono"
+            id="a4Sheet"
+            aria-label="A4 振り返り学習カード"
+          >
+            <!-- ヘッダー領域 -->
+            <header class="card-header">
+              <div class="card-header-top">
+                <div class="unit-title-box">
+                  <span class="unit-badge">体育 学習カード</span>
+                  <div
+                    class="editable-field unit-title-input"
+                    id="unitTitle"
+                    contenteditable="true"
+                    role="textbox"
+                    aria-label="単元名"
+                    data-field="unitTitle"
+                    data-placeholder="単元名（例：バスケットボール）"
+                  ></div>
+                </div>
+
+                <div class="student-info-box" aria-label="年・組・番号・名前欄">
+                  <div class="student-info-row">
+                    <span
+                      class="editable-inline student-num"
+                      contenteditable="true"
+                      role="textbox"
+                      aria-label="学年"
+                      data-field="grade"
+                      data-placeholder="5"
+                    ></span><span class="student-label">年</span>
+                    <span
+                      class="editable-inline student-num"
+                      contenteditable="true"
+                      role="textbox"
+                      aria-label="組"
+                      data-field="className"
+                      data-placeholder=" "
+                    ></span><span class="student-label">組</span>
+                    <span
+                      class="editable-inline student-num"
+                      contenteditable="true"
+                      role="textbox"
+                      aria-label="番号"
+                      data-field="number"
+                      data-placeholder=" "
+                    ></span><span class="student-label">番</span>
+                  </div>
+                  <div class="student-name-row">
+                    <span class="student-label">名前</span>
+                    <div
+                      class="editable-inline student-name"
+                      contenteditable="true"
+                      role="textbox"
+                      aria-label="名前"
+                      data-field="studentName"
+                      data-placeholder="　"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 京都市スタンダード準拠：めあて・気をつけるポイントの例示枠（直接加筆修正可） -->
+              <div class="standard-guide-box" id="standardGuideBox" aria-label="めあて・気をつけるポイントの例示">
+                <div class="standard-guide-header">
+                  <div
+                    class="editable-field standard-guide-title"
+                    id="standardGuideTitle"
+                    contenteditable="true"
+                    role="textbox"
+                    aria-label="例示欄の見出し"
+                    data-guide-field="title"
+                    data-placeholder="めあて・気をつけるポイントの例"
+                  ></div>
+                  <div class="standard-guide-actions">
+                    <button type="button" class="guide-mini-btn" id="canvasReapplyGuideBtn" title="選択中の種目の標準例示に戻す">
+                      ↺ 例示リセット
+                    </button>
+                    <button type="button" class="guide-mini-btn guide-mini-btn-hide" id="canvasHideGuideBtn" title="例示欄を非表示にする">
+                      × 非表示
+                    </button>
+                  </div>
+                </div>
+                <div
+                  class="editable-field standard-guide-body"
+                  id="standardGuideBody"
+                  contenteditable="true"
+                  role="textbox"
+                  aria-multiline="true"
+                  aria-label="めあて・気をつけるポイントの例示本文"
+                  data-guide-field="body"
+                  data-placeholder="種目を選ぶと京都市スタンダードにもとづく例示が入ります（自由に加筆・修正できます）"
+                ></div>
+              </div>
+            </header>
+
+            <!-- 学習記録テーブル -->
+            <section class="record-table-section" id="recordTableSection" aria-label="学習記録テーブル">
+              <table class="record-table" id="recordTable">
+                <colgroup id="recordColgroup"></colgroup>
+                <thead id="recordThead"></thead>
+                <tbody id="recordTbody"></tbody>
+              </table>
+            </section>
+
+            <!-- 下部自由ブロック領域 -->
+            <section class="sheet-blocks-area" id="sheetBlocksArea" aria-label="交流・コメント欄ブロック">
+              <!-- JSで動的生成 -->
+            </section>
+
+            <!-- セル選択時のフローティング操作バー -->
+            <div class="floating-cell-bar" id="floatingCellBar" hidden role="toolbar" aria-label="選択セルの結合・分解操作">
+              <span class="floating-cell-label" id="floatingCellLabel"></span>
+              <button type="button" class="float-btn" id="floatMergeUpBtn" title="上の時間と結合">
+                ↑ 上と結合
+              </button>
+              <button type="button" class="float-btn" id="floatMergeDownBtn" title="下の時間と結合">
+                ↓ 下と結合
+              </button>
+              <button type="button" class="float-btn float-btn-split" id="floatSplitBtn" title="1時間ずつに分解">
+                ✂ 分解
+              </button>
+            </div>
+
+            <!-- 列見出し選択時のフローティング操作バー -->
+            <div class="floating-cell-bar floating-col-bar" id="floatingColBar" hidden role="toolbar" aria-label="列の並び替え・削除操作">
+              <span class="floating-cell-label" id="floatingColLabel"></span>
+              <button type="button" class="float-btn" id="floatColLeftBtn" title="左へ移動">
+                ◀ 左へ
+              </button>
+              <button type="button" class="float-btn" id="floatColRightBtn" title="右へ移動">
+                ▶ 右へ
+              </button>
+              <button type="button" class="float-btn" id="floatColEvalToggleBtn" hidden title="評価記号を切り替え">
+                ◎○△ ⇄ ☆☆☆
+              </button>
+              <button type="button" class="float-btn float-btn-danger" id="floatColDeleteBtn" title="この列を削除">
+                × 削除
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- 操作フィードバックトースト -->
+      <div class="toast-message" id="toastMessage" role="status" aria-live="polite" hidden></div>
+    </main>
+  </div>
+
+  <!-- 隠しファイル選択入力 -->
+  <input type="file" id="jsonFileInput" accept=".json,application/json" hidden>
+
+  <!-- JSONファイル画面ドロップ用オーバーレイ -->
+  <div class="file-drop-overlay" id="fileDropOverlay" hidden>
+    <div class="file-drop-box">
+      <div class="file-drop-icon" aria-hidden="true">📂</div>
+      <div class="file-drop-title">ここに .json ファイルをドロップ</div>
+      <div class="file-drop-sub">保存した学習カードを読み込んで再編集できます</div>
+    </div>
+  </div>
+
+  <!-- 名前をつけて保存モーダル -->
+  <div class="modal-backdrop" id="saveAsModal" hidden>
+    <div class="modal-dialog modal-dialog-wide" role="dialog" aria-modal="true" aria-labelledby="saveAsModalTitle">
+      <h2 class="modal-title" id="saveAsModalTitle">名前をつけて保存</h2>
+      <p class="modal-desc">
+        保存するカード名（ファイル名）を入力してください。全設定・テキスト・セル結合が保存されます。
+      </p>
+      <label class="modal-label" for="saveNameInput">保存名（ファイル名）</label>
+      <input
+        type="text"
+        id="saveNameInput"
+        class="modal-input"
+        placeholder="例：バスケットボール_2026-12-14"
+        autocomplete="off"
+      >
+      <div class="save-modal-buttons">
+        <button type="button" class="action-btn action-btn-accent" id="saveDownloadJsonBtn">
+          📄 ファイル (.json) として保存
+        </button>
+        <button type="button" class="action-btn action-btn-primary" id="saveToMyListBtn">
+          📚 マイリスト（この端末）に保存
+        </button>
+        <button type="button" class="action-btn" id="saveBothBtn">
+          💾 ファイル＋マイリスト両方に保存
+        </button>
+      </div>
+      <div class="modal-actions modal-actions-spaced">
+        <button type="button" class="action-btn" id="saveAsCancelBtn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 初期化確認モーダル -->
+  <div class="modal-backdrop" id="resetModal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+      <h2 class="modal-title" id="resetModalTitle">カードを初期状態に戻しますか？</h2>
+      <p class="modal-desc">
+        これまで入力した単元名、めあて、列構成、結合設定、コメント欄などが初期状態にリセットされます。
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="action-btn" id="resetCancelBtn">キャンセル</button>
+        <button type="button" class="action-btn action-btn-danger" id="resetConfirmBtn">初期状態に戻す</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
