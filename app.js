@@ -13,57 +13,165 @@
   const DEFAULT_EVAL_STAR = '☆ ☆ ☆';
 
   // =========================================================
-  // Catalogs (京都市スタンダード 5・6年体育学習カード準拠)
+  // Catalogs (京都市スタンダード 5・6年 + 低学年ひらがな版)
   // =========================================================
 
   const COLUMN_DEFS = {
-    date: { type: 'date', label: '日付', kind: 'mergeable', weight: 9, defaultText: '', placeholder: ' / ' },
+    date: {
+      type: 'date',
+      label: '日付',
+      labelLower: 'ひづけ',
+      kind: 'mergeable',
+      weight: 9,
+      defaultText: '',
+      defaultTextLower: '',
+      placeholder: ' / ',
+      placeholderLower: ' / ',
+    },
     targetDist: {
       type: 'targetDist',
       label: '目標・記録\n（m）',
+      labelLower: 'もくひょう\n（m）',
       kind: 'mergeable',
       weight: 15,
       defaultText: '目標　　m　cm\n記録　　m　cm',
+      defaultTextLower: 'もくひょう　m　cm\nきろく　　　m　cm',
       placeholder: '目標　　m',
+      placeholderLower: 'もくひょう　m',
     },
     targetTime: {
       type: 'targetTime',
       label: '目標タイム\n（秒）',
+      labelLower: 'もくひょう\n（びょう）',
       kind: 'mergeable',
       weight: 15,
       defaultText: '目標　　　秒\n記録　　　秒',
+      defaultTextLower: 'もくひょう　びょう\nきろく　　　びょう',
       placeholder: '目標　　秒',
+      placeholderLower: 'もくひょう　びょう',
     },
-    opponent: { type: 'opponent', label: '対戦相手', kind: 'match', weight: 14, defaultText: '', placeholder: '相手チーム' },
-    score: { type: 'score', label: '得点', kind: 'match', weight: 11, defaultText: '', placeholder: '自 − 相' },
-    result: { type: 'result', label: '勝ち負け', kind: 'match', weight: 11, defaultText: DEFAULT_RESULT_TEXT, placeholder: DEFAULT_RESULT_TEXT },
-    goal: { type: 'goal', label: 'めあて', kind: 'mergeable', weight: 18, defaultText: '', placeholder: '今日のめあて' },
-    caution: { type: 'caution', label: '気をつけること', kind: 'mergeable', weight: 18, defaultText: '', placeholder: '気をつけること' },
-    eval: { type: 'eval', label: '自己評価', kind: 'mergeable', weight: 9, defaultText: DEFAULT_EVAL_MARU, placeholder: DEFAULT_EVAL_MARU },
-    evalStar: { type: 'evalStar', label: '自己評価', kind: 'mergeable', weight: 9, defaultText: DEFAULT_EVAL_STAR, placeholder: DEFAULT_EVAL_STAR },
-    reflection: { type: 'reflection', label: 'ふりかえり', kind: 'mergeable', weight: 32, defaultText: '', placeholder: 'ふりかえりを書こう' },
+    opponent: {
+      type: 'opponent',
+      label: '対戦相手',
+      labelLower: 'あいて',
+      kind: 'match',
+      weight: 14,
+      defaultText: '',
+      defaultTextLower: '',
+      placeholder: '相手チーム',
+      placeholderLower: 'あいてチーム',
+    },
+    score: {
+      type: 'score',
+      label: '得点',
+      labelLower: 'てんすう',
+      kind: 'match',
+      weight: 11,
+      defaultText: '',
+      defaultTextLower: '',
+      placeholder: '自 − 相',
+      placeholderLower: 'じぶん − あいて',
+    },
+    result: {
+      type: 'result',
+      label: '勝ち負け',
+      labelLower: 'かちまけ',
+      kind: 'match',
+      weight: 11,
+      defaultText: DEFAULT_RESULT_TEXT,
+      defaultTextLower: DEFAULT_RESULT_TEXT,
+      placeholder: DEFAULT_RESULT_TEXT,
+      placeholderLower: DEFAULT_RESULT_TEXT,
+    },
+    goal: {
+      type: 'goal',
+      label: 'めあて',
+      labelLower: 'めあて',
+      kind: 'mergeable',
+      weight: 18,
+      defaultText: '',
+      defaultTextLower: '',
+      placeholder: '今日のめあて',
+      placeholderLower: 'きょうの めあて',
+    },
+    caution: {
+      type: 'caution',
+      label: '気をつけること',
+      labelLower: 'きをつけること',
+      kind: 'mergeable',
+      weight: 18,
+      defaultText: '',
+      defaultTextLower: '',
+      placeholder: '気をつけること',
+      placeholderLower: 'きをつけること',
+    },
+    eval: {
+      type: 'eval',
+      label: '自己評価',
+      labelLower: 'がんばり',
+      kind: 'mergeable',
+      weight: 9,
+      defaultText: DEFAULT_EVAL_MARU,
+      defaultTextLower: DEFAULT_EVAL_MARU,
+      placeholder: DEFAULT_EVAL_MARU,
+      placeholderLower: DEFAULT_EVAL_MARU,
+    },
+    evalStar: {
+      type: 'evalStar',
+      label: '自己評価',
+      labelLower: 'がんばり',
+      kind: 'mergeable',
+      weight: 9,
+      defaultText: DEFAULT_EVAL_STAR,
+      defaultTextLower: DEFAULT_EVAL_STAR,
+      placeholder: DEFAULT_EVAL_STAR,
+      placeholderLower: DEFAULT_EVAL_STAR,
+    },
+    reflection: {
+      type: 'reflection',
+      label: 'ふりかえり',
+      labelLower: 'ふりかえり',
+      kind: 'mergeable',
+      weight: 32,
+      defaultText: '',
+      defaultTextLower: '',
+      placeholder: 'ふりかえりを書こう',
+      placeholderLower: 'ふりかえりを かこう',
+    },
   };
 
   const BLOCK_DEFS = {
-    friendMsg: { type: 'friendMsg', title: '友だちからのメッセージ', placeholder: '友だちのよいところやアドバイスを書こう' },
-    teacherComment: { type: 'teacherComment', title: '先生からのコメント', placeholder: '' },
+    friendMsg: {
+      type: 'friendMsg',
+      title: '友だちからのメッセージ',
+      titleLower: 'ともだちからの メッセージ',
+      placeholder: '友だちのよいところやアドバイスを書こう',
+      placeholderLower: 'ともだちの よいところを かこう',
+    },
+    teacherComment: {
+      type: 'teacherComment',
+      title: '先生からのコメント',
+      titleLower: 'せんせいからの メッセージ',
+      placeholder: '',
+      placeholderLower: '',
+    },
   };
 
   const UNITS = [
-    { id: 'mat', name: 'マット運動', category: 'apparatus', categoryLabel: '器械運動系' },
-    { id: 'vault', name: '跳び箱運動', category: 'apparatus', categoryLabel: '器械運動系' },
-    { id: 'bar', name: '鉄棒', category: 'apparatus', categoryLabel: '器械運動系' },
-    { id: 'longjump', name: '走り幅跳び', category: 'trackJump', categoryLabel: '陸上（跳躍）', autoTargetCol: 'targetDist' },
-    { id: 'highjump', name: '走り高跳び', category: 'trackJump', categoryLabel: '陸上（跳躍）', autoTargetCol: 'targetDist' },
-    { id: 'relay', name: 'リレー', category: 'trackRun', categoryLabel: '陸上（走）', autoTargetCol: 'targetTime' },
-    { id: 'hurdle', name: 'ハードル走', category: 'trackRun', categoryLabel: '陸上（走）', autoTargetCol: 'targetTime' },
-    { id: 'basketball', name: 'バスケットボール', category: 'ball', categoryLabel: 'ボール運動系' },
-    { id: 'soccer', name: 'サッカー', category: 'ball', categoryLabel: 'ボール運動系' },
-    { id: 'tagrugby', name: 'タグラグビー', category: 'ball', categoryLabel: 'ボール運動系' },
-    { id: 'softvolley', name: 'ソフトバレーボール', category: 'ball', categoryLabel: 'ボール運動系' },
-    { id: 'baseball', name: 'ベースボール', category: 'ball', categoryLabel: 'ボール運動系' },
-    { id: 'fitness', name: '体つくり運動', category: 'fitness', categoryLabel: '体つくり系' },
-    { id: 'free', name: '自由作成', category: 'free', categoryLabel: '自由作成' },
+    { id: 'mat', name: 'マット運動', nameLower: 'マットあそび', category: 'apparatus', categoryLabel: '器械運動系', categoryLabelLower: 'きぐあそび' },
+    { id: 'vault', name: '跳び箱運動', nameLower: 'とびばこあそび', category: 'apparatus', categoryLabel: '器械運動系', categoryLabelLower: 'きぐあそび' },
+    { id: 'bar', name: '鉄棒', nameLower: 'てつぼうあそび', category: 'apparatus', categoryLabel: '器械運動系', categoryLabelLower: 'きぐあそび' },
+    { id: 'longjump', name: '走り幅跳び', nameLower: 'はしりはばとび', category: 'trackJump', categoryLabel: '陸上（跳躍）', categoryLabelLower: 'とぶあそび', autoTargetCol: 'targetDist' },
+    { id: 'highjump', name: '走り高跳び', nameLower: 'はしりたかとび', category: 'trackJump', categoryLabel: '陸上（跳躍）', categoryLabelLower: 'とぶあそび', autoTargetCol: 'targetDist' },
+    { id: 'relay', name: 'リレー', nameLower: 'リレーあそび', category: 'trackRun', categoryLabel: '陸上（走）', categoryLabelLower: 'はしるあそび', autoTargetCol: 'targetTime' },
+    { id: 'hurdle', name: 'ハードル走', nameLower: 'ハードルあそび', category: 'trackRun', categoryLabel: '陸上（走）', categoryLabelLower: 'はしるあそび', autoTargetCol: 'targetTime' },
+    { id: 'basketball', name: 'バスケットボール', nameLower: 'ボールゲーム（バスケ）', category: 'ball', categoryLabel: 'ボール運動系', categoryLabelLower: 'ボールゲーム' },
+    { id: 'soccer', name: 'サッカー', nameLower: 'ボールけりゲーム', category: 'ball', categoryLabel: 'ボール運動系', categoryLabelLower: 'ボールゲーム' },
+    { id: 'tagrugby', name: 'タグラグビー', nameLower: 'おにごっこ・タグラグビー', category: 'ball', categoryLabel: 'ボール運動系', categoryLabelLower: 'ボールゲーム' },
+    { id: 'softvolley', name: 'ソフトバレーボール', nameLower: 'ソフトバレーボール', category: 'ball', categoryLabel: 'ボール運動系', categoryLabelLower: 'ボールゲーム' },
+    { id: 'baseball', name: 'ベースボール', nameLower: 'ベースボールがたゲーム', category: 'ball', categoryLabel: 'ボール運動系', categoryLabelLower: 'ボールゲーム' },
+    { id: 'fitness', name: '体つくり運動', nameLower: 'からだつくりあそび', category: 'fitness', categoryLabel: '体つくり系', categoryLabelLower: 'からだつくり' },
+    { id: 'free', name: '自由作成', nameLower: 'じゆうさくせい', category: 'free', categoryLabel: '自由作成', categoryLabelLower: 'じゆうさくせい' },
   ];
 
   const STANDARD_GUIDES = {
@@ -125,6 +233,65 @@
     },
   };
 
+  const STANDARD_GUIDES_LOWER = {
+    mat: {
+      title: 'めあて・きをつけることの れい（マットあそび）',
+      body: '①てを つく ばしょや めせんに きをつけて まわろう　②できた わざを つづけて やってみよう\n③からだを まるめて くるっと まわろう　④さいごは ピタッと きれいに とまろう',
+    },
+    vault: {
+      title: 'めあて・きをつけることの れい（とびばこあそび）',
+      body: '①いきおいよく はしって、りょうあしで つよく ふみきろう　②てを つく ばしょに きをつけよう\n③おしりを たかく あげて とびこそう　④ひざを まげて ピタッと ちゃくちしよう',
+    },
+    bar: {
+      title: 'めあて・きをつけることの れい（てつぼうあそび）',
+      body: '①てつぼうを しっかり にぎって あんぜんに あそぼう　②おなかや あしを ぎゅっと ひきつけよう\n③できた わざや あたらしい わざに ちょうせんしよう　④おりるときは ピタッと ちゃくちしよう',
+    },
+    longjump: {
+      title: 'めあて・きをつけることの れい（はしりはばとび）',
+      body: '①いきおいよく はしって、せんの ちかくで つよく ふみきろう　②あしを たかく ふりあげて とぼう\n③りょうあしを そろえて、ひざを まげて ちゃくちしよう',
+    },
+    highjump: {
+      title: 'めあて・きをつけることの れい（はしりたかとび）',
+      body: '①リズムよく はしって、かたあしで つよく ふみきろう　②ゴム（バー）より たかく あしを ふりあげよう\n③うでを うえに ひきあげて、もくひょうの たかさに ちょうせんしよう',
+    },
+    relay: {
+      title: 'めあて・きをつけることの れい（リレーあそび）',
+      body: '①はしる じゅんばんや バトンパスを くふうしよう　②こえを かけあって、はやく バトンを わたそう\n③チームで はげましあって、もくひょうタイムに ちょうせんしよう',
+    },
+    hurdle: {
+      title: 'めあて・きをつけることの れい（ハードルあそび）',
+      body: '①リズムよく はしって、ハードルを ひくく とびこそう　②うでを おおきく ふって はしろう\n③スピードを おとさずに、もくひょうタイムに ちょうせんしよう',
+    },
+    basketball: {
+      title: 'めあて・きをつけることの れい（ボールゲーム）',
+      body: '①ボールを よく みて うけ、みかたを みて パスを だそう　②あいている ばしょへ うごこう\n③よく ねらって シュートしよう　④すぐ せめて、すぐ まもろう',
+    },
+    soccer: {
+      title: 'めあて・きをつけることの れい（ボールけりゲーム）',
+      body: '①すばやく うごいて ボールを とめよう　②あいている ばしょで パスを もらおう\n③ゴールを よく ねらって けろう　④なかまと きょうりょくして せめたり まもったり しよう',
+    },
+    tagrugby: {
+      title: 'めあて・きをつけることの れい（タグラグビー）',
+      body: '①ボールを もったら、あいている ところへ はしろう　②みかたが はしりやすいように パスしよう\n③あいての うごきを よく みて、すすんで タグを とろう',
+    },
+    softvolley: {
+      title: 'めあて・きをつけることの れい（ソフトバレー）',
+      body: '①ボールの まえに はいって、よく みて キャッチ・レシーブしよう　②みかたへ ふわっと つなごう\n③あいての あいている ところを ねらって かえそう',
+    },
+    baseball: {
+      title: 'めあて・きをつけることの れい（ベースボールがた）',
+      body: '①ボールを よく みて、とおくへ とぶように つよく うとう　②みかたへ やさしく なげて、しっかり とろう\n③うったら ぜんりょくで はしって、つぎの るいを ねらおう',
+    },
+    fitness: {
+      title: 'めあて・きをつけることの れい（からだつくりあそび）',
+      body: '①リズムよく からだを うごかそう　②いろいろな うごきや やわらかさに ちょうせんしよう\n③ともだちと きょうりょくして、たのしく からだを うごかそう',
+    },
+    free: {
+      title: 'めあて・きをつけることの れい',
+      body: '①きょうの めあてを きめて、きをつけることに いしきして がんばろう\n②ともだちと きょうりょくしたり、よいところを みつけあったり しよう',
+    },
+  };
+
   const GOAL_PRESETS = {
     ball: ['攻め方', '守り方', 'チームの工夫', '個人の工夫', 'パスの仕方', 'シュートの仕方', 'スペースへの動き方'],
     apparatus: ['手をつく位置', '着地', '踏み切り', '助走のスピード', '回転の仕方', '体のしめ方'],
@@ -134,12 +301,29 @@
     free: ['基本の動き', '安全に気をつける', '友だちと協力', '新しい技に挑戦', 'ルールを守る', '作戦の工夫'],
   };
 
+  const GOAL_PRESETS_LOWER = {
+    ball: ['せめかた', 'まもりかた', 'チームの くふう', 'じぶんの くふう', 'パスの しかた', 'シュートの しかた', 'あいている ばしょへ うごく'],
+    apparatus: ['てを つく ばしょ', 'ちゃくち', 'ふみきり', 'はしる はやさ', 'まわりかた', 'からだの しめかた'],
+    trackJump: ['はしる リズム', 'スタートの ばしょ', 'つよい ふみきり', 'あしの ひきあげ', 'ひざを まげて ちゃくち'],
+    trackRun: ['リズムよく はしる', 'バトンパス', 'こえかけ', 'ひくく とびこす', 'うでの ふり', 'もくひょうタイム'],
+    fitness: ['からだの やわらかさ', 'リズムに のる', 'ちからづよい うごき', 'ともだちと きょうりょく', 'いろいろな うごき'],
+    free: ['きほんの うごき', 'あんぜんに きをつける', 'ともだちと きょうりょく', 'あたらしい わざに ちょうせん', 'ルールを まもる'],
+  };
+
   const REFLECT_POINTS = [
     'できるようになったこと',
     '工夫したこと',
     '友だちのよいところ',
     '次にいかしたいこと',
     'チームで協力できたこと',
+  ];
+
+  const REFLECT_POINTS_LOWER = [
+    'できるようになった こと',
+    'くふうした こと',
+    'ともだちの よいところ',
+    'つぎに がんばりたい こと',
+    'みんなで きょうりょくできた こと',
   ];
 
   // =========================================================
@@ -152,83 +336,103 @@
     return `${prefix}_${Date.now().toString(36)}_${idSeq}`;
   }
 
-  function getStandardGuideForUnit(unitId) {
-    const src = STANDARD_GUIDES[unitId] || STANDARD_GUIDES.free;
+  function isLowerMode(st = state) {
+    return st && st.gradeMode === 'lower';
+  }
+
+  function getStandardGuideForUnit(unitId, gradeMode = 'upper') {
+    const map = gradeMode === 'lower' ? STANDARD_GUIDES_LOWER : STANDARD_GUIDES;
+    const src = map[unitId] || map.free;
     return {
       visible: true,
       title: src.title,
       body: src.body,
+      height: null,
     };
   }
 
-  function createColumn(type, customLabel) {
+  function createColumn(type, customLabel, gradeMode = 'upper') {
     const def = COLUMN_DEFS[type] || COLUMN_DEFS.reflection;
+    const lower = gradeMode === 'lower';
+    const defLabel = lower ? def.labelLower : def.label;
+    const defText = lower ? def.defaultTextLower : def.defaultText;
     const col = {
       id: makeId('col'),
       type: def.type,
-      label: typeof customLabel === 'string' ? customLabel : def.label,
+      label: typeof customLabel === 'string' ? customLabel : defLabel,
       kind: def.kind,
+      widthWeight: null,
     };
     if (def.kind === 'match') {
-      col.matchCells = Array.from({ length: MAX_HOURS }, () => [def.defaultText, def.defaultText]);
+      col.matchCells = Array.from({ length: MAX_HOURS }, () => [defText, defText]);
     } else {
-      col.cells = Array.from({ length: MAX_HOURS }, () => ({ span: 1, text: def.defaultText }));
+      col.cells = Array.from({ length: MAX_HOURS }, () => ({ span: 1, text: defText }));
     }
     return col;
   }
 
-  function createBlock(type, customTitle) {
+  function createBlock(type, customTitle, gradeMode = 'upper') {
     const def = BLOCK_DEFS[type] || BLOCK_DEFS.friendMsg;
+    const lower = gradeMode === 'lower';
     return {
       id: makeId('blk'),
       type: def.type,
-      title: typeof customTitle === 'string' ? customTitle : def.title,
+      title: typeof customTitle === 'string' ? customTitle : (lower ? def.titleLower : def.title),
       body: '',
+      height: null,
     };
   }
 
-  function createDefaultHours(matchCount = 1) {
+  function createDefaultHours(matchCount = 1, gradeMode = 'upper') {
+    const lower = gradeMode === 'lower';
     return Array.from({ length: MAX_HOURS }, (_, i) => ({
-      label: `${i + 1}時間目`,
+      label: lower ? `${i + 1}じかんめ` : `${i + 1}時間目`,
       matchCount: matchCount === 2 ? 2 : 1,
+      height: null,
     }));
   }
 
-  function createDefaultState() {
+  function createDefaultState(gradeMode = 'upper') {
+    const lower = gradeMode === 'lower';
+    const unit = UNITS.find((u) => u.id === 'basketball');
     return {
-      version: 3,
+      version: 4,
       orientation: 'portrait',
       colorMode: 'mono',
+      gradeMode: lower ? 'lower' : 'upper',
       hourCount: 6,
       zoom: 'fit',
       panelCollapsed: false,
       activeTab: 'basic',
       selectedUnitId: 'basketball',
       reflectInsertMode: 'cell',
-      hourHeader: '時',
+      hourHeader: lower ? 'じかん' : '時',
+      hourColWeight: null,
       header: {
-        unitTitle: 'バスケットボール',
+        unitTitle: lower ? unit.nameLower : unit.name,
         grade: '',
         className: '',
         number: '',
         studentName: '',
       },
-      standardGuide: getStandardGuideForUnit('basketball'),
-      hours: createDefaultHours(1),
+      standardGuide: getStandardGuideForUnit('basketball', gradeMode),
+      hours: createDefaultHours(1, gradeMode),
       columns: [
-        createColumn('opponent'),
-        createColumn('score'),
-        createColumn('result'),
-        createColumn('goal'),
-        createColumn('eval'),
-        createColumn('reflection'),
+        createColumn('opponent', undefined, gradeMode),
+        createColumn('score', undefined, gradeMode),
+        createColumn('result', undefined, gradeMode),
+        createColumn('goal', undefined, gradeMode),
+        createColumn('eval', undefined, gradeMode),
+        createColumn('reflection', undefined, gradeMode),
       ],
       blocks: [],
     };
   }
 
   function createTemplateState(templateKey, keepUI) {
-    const base = createDefaultState();
+    const gradeMode = (keepUI && keepUI.gradeMode) || 'upper';
+    const lower = gradeMode === 'lower';
+    const base = createDefaultState(gradeMode);
     if (keepUI) {
       base.panelCollapsed = keepUI.panelCollapsed;
       base.activeTab = keepUI.activeTab;
@@ -240,22 +444,22 @@
       base.orientation = 'landscape';
       base.hourCount = 6;
       base.selectedUnitId = 'basketball';
-      base.header.unitTitle = 'バスケットボール';
-      base.standardGuide = getStandardGuideForUnit('basketball');
-      base.hours = createDefaultHours(2);
+      base.header.unitTitle = lower ? 'ボールゲーム（バスケ）' : 'バスケットボール';
+      base.standardGuide = getStandardGuideForUnit('basketball', gradeMode);
+      base.hours = createDefaultHours(2, gradeMode);
 
-      const reflCol = createColumn('reflection', 'ふりかえり');
+      const reflCol = createColumn('reflection', 'ふりかえり', gradeMode);
       for (let i = 0; i < 6; i += 2) {
         reflCol.cells[i].span = 2;
         reflCol.cells[i + 1].span = 0;
       }
 
       base.columns = [
-        createColumn('opponent', '対戦相手'),
-        createColumn('score', '得点（自・相）'),
-        createColumn('result', '勝ち負け'),
-        createColumn('goal', 'めあて'),
-        createColumn('eval', '自己評価'),
+        createColumn('opponent', undefined, gradeMode),
+        createColumn('score', lower ? 'てんすう' : '得点（自・相）', gradeMode),
+        createColumn('result', undefined, gradeMode),
+        createColumn('goal', undefined, gradeMode),
+        createColumn('eval', undefined, gradeMode),
         reflCol,
       ];
       base.blocks = [];
@@ -266,19 +470,19 @@
       base.orientation = 'portrait';
       base.hourCount = 6;
       base.selectedUnitId = 'mat';
-      base.header.unitTitle = 'マット運動';
-      base.standardGuide = getStandardGuideForUnit('mat');
-      base.hours = createDefaultHours(1);
+      base.header.unitTitle = lower ? 'マットあそび' : 'マット運動';
+      base.standardGuide = getStandardGuideForUnit('mat', gradeMode);
+      base.hours = createDefaultHours(1, gradeMode);
       base.columns = [
-        createColumn('date', '日付'),
-        createColumn('goal', 'めあて'),
-        createColumn('caution', '気をつけること'),
-        createColumn('eval', '自己評価'),
-        createColumn('reflection', '技のポイント＆ふりかえり'),
+        createColumn('date', undefined, gradeMode),
+        createColumn('goal', undefined, gradeMode),
+        createColumn('caution', undefined, gradeMode),
+        createColumn('eval', undefined, gradeMode),
+        createColumn('reflection', lower ? 'わざのコツ・ふりかえり' : '技のポイント＆ふりかえり', gradeMode),
       ];
       base.blocks = [
-        createBlock('friendMsg', '友だちからのメッセージ'),
-        createBlock('teacherComment', '先生からのコメント'),
+        createBlock('friendMsg', undefined, gradeMode),
+        createBlock('teacherComment', undefined, gradeMode),
       ];
       return base;
     }
@@ -287,17 +491,17 @@
       base.orientation = 'portrait';
       base.hourCount = 6;
       base.selectedUnitId = 'longjump';
-      base.header.unitTitle = '走り幅跳び';
-      base.standardGuide = getStandardGuideForUnit('longjump');
-      base.hours = createDefaultHours(1);
+      base.header.unitTitle = lower ? 'はしりはばとび' : '走り幅跳び';
+      base.standardGuide = getStandardGuideForUnit('longjump', gradeMode);
+      base.hours = createDefaultHours(1, gradeMode);
       base.columns = [
-        createColumn('date', '日付'),
-        createColumn('targetDist'),
-        createColumn('goal', 'めあて'),
-        createColumn('eval', '自己評価'),
-        createColumn('reflection', 'ふりかえり'),
+        createColumn('date', undefined, gradeMode),
+        createColumn('targetDist', undefined, gradeMode),
+        createColumn('goal', undefined, gradeMode),
+        createColumn('eval', undefined, gradeMode),
+        createColumn('reflection', undefined, gradeMode),
       ];
-      base.blocks = [createBlock('teacherComment', '先生からのコメント')];
+      base.blocks = [createBlock('teacherComment', undefined, gradeMode)];
       return base;
     }
 
@@ -306,15 +510,15 @@
     base.hourCount = 6;
     base.selectedUnitId = 'free';
     base.header.unitTitle = '';
-    base.standardGuide = getStandardGuideForUnit('free');
-    base.hours = createDefaultHours(1);
+    base.standardGuide = getStandardGuideForUnit('free', gradeMode);
+    base.hours = createDefaultHours(1, gradeMode);
     base.columns = [
-      createColumn('date', '日付'),
-      createColumn('goal', 'めあて'),
-      createColumn('eval', '自己評価'),
-      createColumn('reflection', 'ふりかえり'),
+      createColumn('date', undefined, gradeMode),
+      createColumn('goal', undefined, gradeMode),
+      createColumn('eval', undefined, gradeMode),
+      createColumn('reflection', undefined, gradeMode),
     ];
-    base.blocks = [createBlock('teacherComment', '先生からのコメント')];
+    base.blocks = [createBlock('teacherComment', undefined, gradeMode)];
     return base;
   }
 
@@ -326,9 +530,9 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
-  function normalizeMergeCells(cells, hourCount, colType) {
+  function normalizeMergeCells(cells, hourCount, colType, gradeMode) {
     const def = COLUMN_DEFS[colType] || COLUMN_DEFS.reflection;
-    const defaultText = def.defaultText || '';
+    const defaultText = (gradeMode === 'lower' ? def.defaultTextLower : def.defaultText) || '';
     const result = [];
 
     for (let i = 0; i < MAX_HOURS; i += 1) {
@@ -364,8 +568,8 @@
     return result;
   }
 
-  function migrateV1ToV3(raw) {
-    const base = createDefaultState();
+  function migrateV1ToCurrent(raw) {
+    const base = createDefaultState('upper');
     base.orientation = raw.orientation === 'landscape' ? 'landscape' : 'portrait';
     const hc = Number(raw.hourCount);
     base.hourCount = Number.isInteger(hc) && hc >= MIN_HOURS && hc <= MAX_HOURS ? hc : 6;
@@ -407,9 +611,9 @@
     }
 
     if (raw.mergeColumns) {
-      colGoal.cells = normalizeMergeCells(raw.mergeColumns.goal, base.hourCount, 'goal');
-      colEval.cells = normalizeMergeCells(raw.mergeColumns.eval, base.hourCount, 'eval');
-      colRefl.cells = normalizeMergeCells(raw.mergeColumns.reflection, base.hourCount, 'reflection');
+      colGoal.cells = normalizeMergeCells(raw.mergeColumns.goal, base.hourCount, 'goal', 'upper');
+      colEval.cells = normalizeMergeCells(raw.mergeColumns.eval, base.hourCount, 'eval', 'upper');
+      colRefl.cells = normalizeMergeCells(raw.mergeColumns.reflection, base.hourCount, 'reflection', 'upper');
     }
 
     base.columns = [colOpp, colScore, colResult, colGoal, colEval, colRefl];
@@ -417,15 +621,23 @@
     return base;
   }
 
+  function sanitizePositiveNumber(val, min, max) {
+    const num = Number(val);
+    if (!Number.isFinite(num) || num <= 0) return null;
+    return Math.min(Math.max(num, min), max);
+  }
+
   function sanitizeState(raw) {
-    if (!raw || typeof raw !== 'object') return createDefaultState();
+    if (!raw || typeof raw !== 'object') return createDefaultState('upper');
     if (raw.version === 1 || (!raw.columns && raw.mergeColumns)) {
-      return migrateV1ToV3(raw);
+      return migrateV1ToCurrent(raw);
     }
 
-    const base = createDefaultState();
+    const gradeMode = raw.gradeMode === 'lower' ? 'lower' : 'upper';
+    const base = createDefaultState(gradeMode);
     base.orientation = raw.orientation === 'landscape' ? 'landscape' : 'portrait';
     base.colorMode = raw.colorMode === 'color' ? 'color' : 'mono';
+    base.gradeMode = gradeMode;
     const hc = Number(raw.hourCount);
     base.hourCount = Number.isInteger(hc) && hc >= MIN_HOURS && hc <= MAX_HOURS ? hc : 6;
     base.zoom = ['fit', '100', '120'].includes(raw.zoom) ? raw.zoom : 'fit';
@@ -436,6 +648,7 @@
     base.selectedUnitId = UNITS.some((u) => u.id === mappedUnitId) ? mappedUnitId : 'basketball';
     base.reflectInsertMode = raw.reflectInsertMode === 'header' ? 'header' : 'cell';
     if (typeof raw.hourHeader === 'string') base.hourHeader = raw.hourHeader;
+    base.hourColWeight = sanitizePositiveNumber(raw.hourColWeight, 3, 60);
 
     if (raw.header && typeof raw.header === 'object') {
       for (const k of Object.keys(base.header)) {
@@ -444,14 +657,15 @@
     }
 
     if (raw.standardGuide && typeof raw.standardGuide === 'object') {
-      const fallback = getStandardGuideForUnit(base.selectedUnitId);
+      const fallback = getStandardGuideForUnit(base.selectedUnitId, gradeMode);
       base.standardGuide = {
         visible: raw.standardGuide.visible !== false,
         title: typeof raw.standardGuide.title === 'string' ? raw.standardGuide.title : fallback.title,
         body: typeof raw.standardGuide.body === 'string' ? raw.standardGuide.body : fallback.body,
+        height: sanitizePositiveNumber(raw.standardGuide.height, 36, 260),
       };
     } else {
-      base.standardGuide = getStandardGuideForUnit(base.selectedUnitId);
+      base.standardGuide = getStandardGuideForUnit(base.selectedUnitId, gradeMode);
     }
 
     if (Array.isArray(raw.hours)) {
@@ -460,6 +674,7 @@
         if (!src || typeof src !== 'object') continue;
         if (typeof src.label === 'string') base.hours[i].label = src.label;
         base.hours[i].matchCount = src.matchCount === 2 ? 2 : 1;
+        base.hours[i].height = sanitizePositiveNumber(src.height, 34, 340);
       }
     }
 
@@ -468,26 +683,28 @@
         .filter((c) => c && typeof c === 'object' && COLUMN_DEFS[c.type])
         .map((c) => {
           const def = COLUMN_DEFS[c.type];
+          const defText = gradeMode === 'lower' ? def.defaultTextLower : def.defaultText;
           const col = {
             id: typeof c.id === 'string' && c.id ? c.id : makeId('col'),
             type: def.type,
-            label: typeof c.label === 'string' ? c.label : def.label,
+            label: typeof c.label === 'string' ? c.label : (gradeMode === 'lower' ? def.labelLower : def.label),
             kind: def.kind,
+            widthWeight: sanitizePositiveNumber(c.widthWeight, 3, 200),
           };
           if (def.kind === 'match') {
             col.matchCells = Array.from({ length: MAX_HOURS }, (_, h) => {
               const pair = Array.isArray(c.matchCells) && Array.isArray(c.matchCells[h]) ? c.matchCells[h] : null;
               return [
-                pair && typeof pair[0] === 'string' ? pair[0] : def.defaultText,
-                pair && typeof pair[1] === 'string' ? pair[1] : def.defaultText,
+                pair && typeof pair[0] === 'string' ? pair[0] : defText,
+                pair && typeof pair[1] === 'string' ? pair[1] : defText,
               ];
             });
           } else {
-            col.cells = normalizeMergeCells(c.cells, base.hourCount, def.type);
+            col.cells = normalizeMergeCells(c.cells, base.hourCount, def.type, gradeMode);
           }
           return col;
         });
-      if (base.columns.length === 0) base.columns = createDefaultState().columns;
+      if (base.columns.length === 0) base.columns = createDefaultState(gradeMode).columns;
     }
 
     if (Array.isArray(raw.blocks)) {
@@ -496,8 +713,12 @@
         .map((b) => ({
           id: typeof b.id === 'string' && b.id ? b.id : makeId('blk'),
           type: b.type,
-          title: typeof b.title === 'string' ? b.title : BLOCK_DEFS[b.type].title,
+          title:
+            typeof b.title === 'string'
+              ? b.title
+              : (gradeMode === 'lower' ? BLOCK_DEFS[b.type].titleLower : BLOCK_DEFS[b.type].title),
           body: typeof b.body === 'string' ? b.body : '',
+          height: sanitizePositiveNumber(b.height, 36, 260),
         }));
     }
 
@@ -508,14 +729,14 @@
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (!saved) {
-        const initial = createDefaultState();
+        const initial = createDefaultState('upper');
         if (window.innerWidth <= 960) initial.panelCollapsed = true;
         return initial;
       }
       return sanitizeState(JSON.parse(saved));
     } catch (err) {
       console.warn('状態の読み込みに失敗したため初期状態を使用します:', err);
-      return createDefaultState();
+      return createDefaultState('upper');
     }
   }
 
@@ -569,6 +790,9 @@
     allTwoMatchBtn: document.getElementById('allTwoMatchBtn'),
     hourMatchChips: document.getElementById('hourMatchChips'),
     activeColumnsList: document.getElementById('activeColumnsList'),
+    allRowsShorterBtn: document.getElementById('allRowsShorterBtn'),
+    allRowsTallerBtn: document.getElementById('allRowsTallerBtn'),
+    resetGridSizesBtn: document.getElementById('resetGridSizesBtn'),
     unitChipGrid: document.getElementById('unitChipGrid'),
     guideVisibleBadge: document.getElementById('guideVisibleBadge'),
     toggleGuideBoxBtn: document.getElementById('toggleGuideBoxBtn'),
@@ -603,12 +827,20 @@
     previewPrintBtn: document.getElementById('previewPrintBtn'),
     exitPreviewBtn: document.getElementById('exitPreviewBtn'),
     a4Sheet: document.getElementById('a4Sheet'),
+    unitBadgeText: document.getElementById('unitBadgeText'),
+    unitTitle: document.getElementById('unitTitle'),
+    gradeInput: document.getElementById('gradeInput'),
+    lblGrade: document.getElementById('lblGrade'),
+    lblClass: document.getElementById('lblClass'),
+    lblNumber: document.getElementById('lblNumber'),
+    lblName: document.getElementById('lblName'),
     standardGuideBox: document.getElementById('standardGuideBox'),
     standardGuideTitle: document.getElementById('standardGuideTitle'),
     standardGuideBody: document.getElementById('standardGuideBody'),
     canvasReapplyGuideBtn: document.getElementById('canvasReapplyGuideBtn'),
     canvasHideGuideBtn: document.getElementById('canvasHideGuideBtn'),
     recordTableSection: document.getElementById('recordTableSection'),
+    recordTable: document.getElementById('recordTable'),
     recordColgroup: document.getElementById('recordColgroup'),
     recordThead: document.getElementById('recordThead'),
     recordTbody: document.getElementById('recordTbody'),
@@ -618,10 +850,14 @@
     floatMergeUpBtn: document.getElementById('floatMergeUpBtn'),
     floatMergeDownBtn: document.getElementById('floatMergeDownBtn'),
     floatSplitBtn: document.getElementById('floatSplitBtn'),
+    floatRowShorterBtn: document.getElementById('floatRowShorterBtn'),
+    floatRowTallerBtn: document.getElementById('floatRowTallerBtn'),
     floatingColBar: document.getElementById('floatingColBar'),
     floatingColLabel: document.getElementById('floatingColLabel'),
     floatColLeftBtn: document.getElementById('floatColLeftBtn'),
     floatColRightBtn: document.getElementById('floatColRightBtn'),
+    floatColNarrowerBtn: document.getElementById('floatColNarrowerBtn'),
+    floatColWiderBtn: document.getElementById('floatColWiderBtn'),
     floatColEvalToggleBtn: document.getElementById('floatColEvalToggleBtn'),
     floatColDeleteBtn: document.getElementById('floatColDeleteBtn'),
     toastMessage: document.getElementById('toastMessage'),
@@ -746,6 +982,401 @@
   }
 
   // =========================================================
+  // Lower-Grade Mode (ひらがな表記切替)
+  // =========================================================
+
+  function setGradeMode(nextMode) {
+    const next = nextMode === 'lower' ? 'lower' : 'upper';
+    if (state.gradeMode === next) return;
+
+    pushUndoSnapshot();
+    const prev = state.gradeMode;
+    const toLower = next === 'lower';
+    state.gradeMode = next;
+
+    // 1. Fixed Hour Header
+    if ((toLower && state.hourHeader === '時') || (!toLower && state.hourHeader === 'じかん')) {
+      state.hourHeader = toLower ? 'じかん' : '時';
+    }
+
+    // 2. Hour row labels ("1時間目" <-> "1じかんめ")
+    state.hours.forEach((h) => {
+      const m = (h.label || '').trim().match(/^([0-9０-９]+)(時間目|じかんめ)$/);
+      if (m) {
+        h.label = toLower ? `${m[1]}じかんめ` : `${m[1]}時間目`;
+      }
+    });
+
+    // 3. Unit title (if matches any known unit's upper/lower name)
+    const curTitle = (state.header.unitTitle || '').trim();
+    const matchedUnit = UNITS.find((u) => u.name === curTitle || u.nameLower === curTitle);
+    if (matchedUnit) {
+      state.header.unitTitle = toLower ? matchedUnit.nameLower : matchedUnit.name;
+    }
+
+    // 4. Kyoto Standard Guide Box (if matches previous mode's default, switch cleanly)
+    const prevGuide = getStandardGuideForUnit(state.selectedUnitId, prev);
+    const nextGuide = getStandardGuideForUnit(state.selectedUnitId, next);
+    if ((state.standardGuide.title || '').trim() === prevGuide.title.trim()) {
+      state.standardGuide.title = nextGuide.title;
+    }
+    if ((state.standardGuide.body || '').trim() === prevGuide.body.trim()) {
+      state.standardGuide.body = nextGuide.body;
+    }
+
+    // 5. Column headers & default cell texts
+    const extraLabelPairs = [
+      ['得点（自・相）', 'てんすう'],
+      ['技のポイント＆ふりかえり', 'わざのコツ・ふりかえり'],
+      ['評価', 'がんばり'],
+    ];
+
+    state.columns.forEach((col) => {
+      const def = COLUMN_DEFS[col.type];
+      if (!def) return;
+      const curL = (col.label || '').trim();
+      const prevDefLabel = prev === 'lower' ? def.labelLower : def.label;
+      const nextDefLabel = toLower ? def.labelLower : def.label;
+
+      if (curL === prevDefLabel.trim()) {
+        col.label = nextDefLabel;
+      } else {
+        for (const [uL, lL] of extraLabelPairs) {
+          if (toLower && curL === uL) { col.label = lL; break; }
+          if (!toLower && curL === lL) { col.label = uL; break; }
+        }
+      }
+
+      // Default cell texts (e.g., targetDist / targetTime)
+      const prevDefText = prev === 'lower' ? def.defaultTextLower : def.defaultText;
+      const nextDefText = toLower ? def.defaultTextLower : def.defaultText;
+      if (prevDefText !== nextDefText && col.kind === 'mergeable' && Array.isArray(col.cells)) {
+        col.cells.forEach((cell) => {
+          if (cell.span >= 1 && (cell.text || '').trim() === prevDefText.trim()) {
+            cell.text = nextDefText;
+          }
+        });
+      }
+    });
+
+    // 6. Bottom block titles
+    state.blocks.forEach((blk) => {
+      const def = BLOCK_DEFS[blk.type];
+      if (!def) return;
+      const prevTitle = prev === 'lower' ? def.titleLower : def.title;
+      const nextTitle = toLower ? def.titleLower : def.title;
+      if ((blk.title || '').trim() === prevTitle.trim()) {
+        blk.title = nextTitle;
+      }
+    });
+
+    renderAll();
+    saveStateNow();
+    showToast(toLower ? '低学年モード（ひらがな表記）に切り替えました' : '通常モード（漢字表記）に切り替えました');
+  }
+
+  // =========================================================
+  // Grid Sizing (Column Widths & Row/Box Heights)
+  // =========================================================
+
+  function getDefaultHourColWeight() {
+    return state.orientation === 'landscape' ? 7 : 9;
+  }
+
+  function getAllColumnWeights() {
+    const hourW = state.hourColWeight || getDefaultHourColWeight();
+    const colWs = state.columns.map((c) => {
+      const def = COLUMN_DEFS[c.type] || COLUMN_DEFS.reflection;
+      return c.widthWeight || def.weight;
+    });
+    return [hourW, ...colWs];
+  }
+
+  function ensureExplicitColumnWeights() {
+    const weights = getAllColumnWeights();
+    state.hourColWeight = weights[0];
+    state.columns.forEach((col, i) => {
+      col.widthWeight = weights[i + 1];
+    });
+  }
+
+  function computeColWidthsPercent() {
+    const weights = getAllColumnWeights();
+    const total = weights.reduce((acc, w) => acc + w, 0) || 100;
+    return weights.map((w) => `${((w / total) * 100).toFixed(2)}%`);
+  }
+
+  function applyColgroupWidthsToDom() {
+    const percents = computeColWidthsPercent();
+    const cols = dom.recordColgroup.querySelectorAll('col');
+    percents.forEach((p, idx) => {
+      if (cols[idx]) cols[idx].style.width = p;
+    });
+  }
+
+  function hasAnyCustomRowHeight() {
+    for (let h = 0; h < state.hourCount; h += 1) {
+      if (state.hours[h] && state.hours[h].height) return true;
+    }
+    return false;
+  }
+
+  function ensureCustomHourHeightsInitialized() {
+    if (hasAnyCustomRowHeight()) return;
+    // Measure current rendered height of each visible hour so other rows never jump!
+    const measured = [];
+    for (let h = 0; h < state.hourCount; h += 1) {
+      const trs = dom.recordTbody.querySelectorAll(`tr[data-hour-idx="${h}"]`);
+      let totalH = 0;
+      trs.forEach((tr) => {
+        totalH += tr.getBoundingClientRect().height;
+      });
+      measured.push(Math.max(44, Math.round(totalH || 90)));
+    }
+    for (let h = 0; h < state.hourCount; h += 1) {
+      state.hours[h].height = measured[h];
+    }
+    dom.recordTable.classList.add('has-custom-heights');
+    applyRowHeightsToDom();
+  }
+
+  function applyRowHeightsToDom() {
+    const custom = hasAnyCustomRowHeight();
+    dom.recordTable.classList.toggle('has-custom-heights', custom);
+    for (let h = 0; h < state.hourCount; h += 1) {
+      const trs = dom.recordTbody.querySelectorAll(`tr[data-hour-idx="${h}"]`);
+      const hVal = state.hours[h].height;
+      if (hVal && trs.length > 0) {
+        const each = Math.round(hVal / trs.length);
+        trs.forEach((tr) => {
+          tr.style.height = `${each}px`;
+        });
+      } else {
+        trs.forEach((tr) => {
+          tr.style.height = '';
+        });
+      }
+    }
+  }
+
+  function adjustColumnWidthByStep(colId, factor) {
+    const idx = getColumnIndex(colId);
+    if (idx === -1) return;
+    pushUndoSnapshot();
+    ensureExplicitColumnWeights();
+    const total = getAllColumnWeights().reduce((a, b) => a + b, 0);
+    const minW = Math.max(3, total * 0.05);
+    const maxW = total * 0.65;
+    const current = state.columns[idx].widthWeight;
+    const next = Math.min(Math.max(current * factor, minW), maxW);
+    state.columns[idx].widthWeight = Number(next.toFixed(2));
+    applyColgroupWidthsToDom();
+    if (selectedColId) updateColSelectionUI();
+    saveStateNow();
+  }
+
+  function adjustSelectedRowHeightByDelta(deltaPx) {
+    if (!selectedCell) return;
+    const info = getMergeCellInfo(selectedCell.colId, selectedCell.rowIndex);
+    if (!info) return;
+
+    pushUndoSnapshot();
+    ensureCustomHourHeightsInitialized();
+    const perHourDelta = Math.round(deltaPx / info.span);
+    for (let h = info.rowIndex; h <= info.endIndex; h += 1) {
+      const minH = effectiveMatchCount(h) === 2 ? 58 : 38;
+      const cur = state.hours[h].height || 90;
+      state.hours[h].height = Math.min(Math.max(cur + perHourDelta, minH), 340);
+    }
+    applyRowHeightsToDom();
+    updateCellSelectionUI();
+    saveStateNow();
+  }
+
+  function adjustAllRowHeightsByDelta(deltaPx) {
+    pushUndoSnapshot();
+    ensureCustomHourHeightsInitialized();
+    for (let h = 0; h < state.hourCount; h += 1) {
+      const minH = effectiveMatchCount(h) === 2 ? 58 : 38;
+      const cur = state.hours[h].height || 90;
+      state.hours[h].height = Math.min(Math.max(cur + deltaPx, minH), 340);
+    }
+    applyRowHeightsToDom();
+    if (selectedCell) updateCellSelectionUI();
+    saveStateNow();
+    showToast(deltaPx > 0 ? 'すべての行の高さを広げました' : 'すべての行の高さを狭くしました');
+  }
+
+  function resetAllGridSizes() {
+    pushUndoSnapshot();
+    state.hourColWeight = null;
+    state.columns.forEach((c) => { c.widthWeight = null; });
+    state.hours.forEach((h) => { h.height = null; });
+    if (state.standardGuide) state.standardGuide.height = null;
+    state.blocks.forEach((b) => { b.height = null; });
+    renderStandardGuide();
+    renderTable();
+    renderBlocks();
+    saveStateNow();
+    showToast('すべてのマスの幅・高さを標準サイズに戻しました');
+  }
+
+  // Pointer-based interactive resizing (mouse + touch)
+  function startColumnResize(e, leftDividerIdx) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const handleEl = e.currentTarget;
+    const preSnapshot = cloneState(state);
+    ensureExplicitColumnWeights();
+
+    const tableWidth = dom.recordTable.getBoundingClientRect().width || 760;
+    const weights = getAllColumnWeights();
+    const totalWeight = weights.reduce((a, b) => a + b, 0);
+    // leftDividerIdx: 0 = hour column, 1..N-1 = state.columns[leftDividerIdx - 1]
+    const leftIdx = leftDividerIdx;
+    const rightIdx = leftDividerIdx + 1;
+    if (rightIdx >= weights.length) return;
+
+    const startX = e.clientX;
+    const startLeftW = weights[leftIdx];
+    const startRightW = weights[rightIdx];
+    const pairSum = startLeftW + startRightW;
+    const minW = Math.max(3, totalWeight * 0.045);
+    let moved = false;
+
+    handleEl.classList.add('is-resizing');
+    document.body.classList.add('is-resizing-col');
+
+    const onMove = (ev) => {
+      const dx = ev.clientX - startX;
+      if (Math.abs(dx) > 1) moved = true;
+      const deltaWeight = (dx / tableWidth) * totalWeight;
+      let nextLeft = startLeftW + deltaWeight;
+      nextLeft = Math.min(Math.max(nextLeft, minW), pairSum - minW);
+      const nextRight = pairSum - nextLeft;
+
+      if (leftIdx === 0) state.hourColWeight = Number(nextLeft.toFixed(2));
+      else state.columns[leftIdx - 1].widthWeight = Number(nextLeft.toFixed(2));
+      state.columns[rightIdx - 1].widthWeight = Number(nextRight.toFixed(2));
+
+      applyColgroupWidthsToDom();
+      if (selectedCell) updateCellSelectionUI();
+      if (selectedColId) updateColSelectionUI();
+    };
+
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      handleEl.classList.remove('is-resizing');
+      document.body.classList.remove('is-resizing-col');
+
+      if (moved) {
+        pushUndoSnapshot(preSnapshot);
+        saveStateNow();
+      }
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  }
+
+  function startRowResize(e, hourIdx) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const handleEl = e.currentTarget;
+    const preSnapshot = cloneState(state);
+    ensureCustomHourHeightsInitialized();
+
+    const startY = e.clientY;
+    const startH = state.hours[hourIdx].height || 90;
+    const minH = effectiveMatchCount(hourIdx) === 2 ? 58 : 38;
+    let moved = false;
+
+    handleEl.classList.add('is-resizing');
+    document.body.classList.add('is-resizing-row');
+
+    const onMove = (ev) => {
+      const dy = ev.clientY - startY;
+      if (Math.abs(dy) > 1) moved = true;
+      const nextH = Math.min(Math.max(Math.round(startH + dy), minH), 340);
+      state.hours[hourIdx].height = nextH;
+      applyRowHeightsToDom();
+      if (selectedCell) updateCellSelectionUI();
+    };
+
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      handleEl.classList.remove('is-resizing');
+      document.body.classList.remove('is-resizing-row');
+
+      if (moved) {
+        pushUndoSnapshot(preSnapshot);
+        saveStateNow();
+      }
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  }
+
+  function startBoxResize(e, kind, blockId) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const handleEl = e.currentTarget;
+    const preSnapshot = cloneState(state);
+    const targetBody =
+      kind === 'guide'
+        ? dom.standardGuideBody
+        : dom.sheetBlocksArea.querySelector(`[data-block-body="${blockId}"]`);
+    if (!targetBody) return;
+
+    const startY = e.clientY;
+    const startH = Math.round(targetBody.getBoundingClientRect().height);
+    let moved = false;
+
+    handleEl.classList.add('is-resizing');
+    document.body.classList.add('is-resizing-row');
+
+    const onMove = (ev) => {
+      const dy = ev.clientY - startY;
+      if (Math.abs(dy) > 1) moved = true;
+      const nextH = Math.min(Math.max(Math.round(startH + dy), 36), 260);
+      targetBody.style.minHeight = `${nextH}px`;
+      if (kind === 'guide') {
+        state.standardGuide.height = nextH;
+      } else {
+        const blk = state.blocks.find((b) => b.id === blockId);
+        if (blk) blk.height = nextH;
+      }
+    };
+
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      handleEl.classList.remove('is-resizing');
+      document.body.classList.remove('is-resizing-row');
+
+      if (moved) {
+        pushUndoSnapshot(preSnapshot);
+        saveStateNow();
+      }
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  }
+
+  // =========================================================
   // File Save (.json), Open, Drag-Drop & My List
   // =========================================================
 
@@ -759,14 +1390,14 @@
 
   function getDefaultSaveName() {
     const title = (state.header.unitTitle || '').trim();
-    const base = title || '体育学習カード';
+    const base = title || (isLowerMode() ? 'たいいくカード' : '体育学習カード');
     return `${sanitizeFilename(base)}_${formatDateStamp(new Date())}`;
   }
 
   function buildJsonExportPayload(name, targetState) {
     return {
       app: 'pe-reflection-card',
-      formatVersion: 3,
+      formatVersion: 4,
       savedAt: new Date().toISOString(),
       name,
       state: cloneState(targetState),
@@ -791,9 +1422,10 @@
 
   function summarizeState(st) {
     const orient = st.orientation === 'landscape' ? 'A4よこ' : 'A4たて';
+    const grade = st.gradeMode === 'lower' ? '・低学年' : '';
     const hasDouble = st.hours && st.hours.slice(0, st.hourCount).some((h) => h.matchCount === 2);
-    const matchText = hasDouble ? '2試合あり' : '1試合';
-    return `${orient}・${st.hourCount}時間・${matchText}`;
+    const matchText = hasDouble ? '・2試合あり' : '';
+    return `${orient}・${st.hourCount}時間${grade}${matchText}`;
   }
 
   function saveCurrentToMyList(name) {
@@ -914,7 +1546,8 @@
   function updatePreviewMeta() {
     const orient = state.orientation === 'landscape' ? 'A4 よこ' : 'A4 たて';
     const color = state.colorMode === 'color' ? 'カラー' : 'モノクロ';
-    dom.previewMetaText.textContent = `${orient}・${color}・${state.hourCount}時間`;
+    const grade = isLowerMode() ? '・低学年' : '';
+    dom.previewMetaText.textContent = `${orient}・${color}・${state.hourCount}時間${grade}`;
   }
 
   function setPrintPreview(active) {
@@ -1065,7 +1698,8 @@
     if (!info || !info.canSplit) return;
 
     pushUndoSnapshot();
-    const defaultText = (COLUMN_DEFS[info.col.type] && COLUMN_DEFS[info.col.type].defaultText) || '';
+    const def = COLUMN_DEFS[info.col.type];
+    const defaultText = def ? (isLowerMode() ? def.defaultTextLower : def.defaultText) : '';
     info.col.cells[info.rowIndex].span = 1;
     for (let k = info.rowIndex + 1; k <= info.endIndex; k += 1) {
       info.col.cells[k].span = 1;
@@ -1156,7 +1790,7 @@
   function addColumnPart(type, insertIndex) {
     if (!COLUMN_DEFS[type]) return;
     pushUndoSnapshot();
-    const newCol = createColumn(type);
+    const newCol = createColumn(type, undefined, state.gradeMode);
     if (typeof insertIndex === 'number' && insertIndex >= 0 && insertIndex <= state.columns.length) {
       state.columns.splice(insertIndex, 0, newCol);
     } else {
@@ -1242,7 +1876,7 @@
   function addBlockPart(type, insertIndex) {
     if (!BLOCK_DEFS[type]) return;
     pushUndoSnapshot();
-    const newBlock = createBlock(type);
+    const newBlock = createBlock(type, undefined, state.gradeMode);
     if (typeof insertIndex === 'number' && insertIndex >= 0 && insertIndex <= state.blocks.length) {
       state.blocks.splice(insertIndex, 0, newBlock);
     } else {
@@ -1299,23 +1933,18 @@
 
   function syncTrackTargetColumnForUnit(unit) {
     if (!unit || !unit.autoTargetCol) return null;
-    const desiredType = unit.autoTargetCol; // 'targetDist' | 'targetTime'
+    const desiredType = unit.autoTargetCol;
     const otherType = desiredType === 'targetDist' ? 'targetTime' : 'targetDist';
 
-    // Already has desired column
-    if (state.columns.some((c) => c.type === desiredType)) {
-      return null;
-    }
+    if (state.columns.some((c) => c.type === desiredType)) return null;
 
-    // Replace the opposite track target column if present
     const otherIdx = state.columns.findIndex((c) => c.type === otherType);
-    const freshCol = createColumn(desiredType);
+    const freshCol = createColumn(desiredType, undefined, state.gradeMode);
     if (otherIdx !== -1) {
       state.columns.splice(otherIdx, 1, freshCol);
       return desiredType;
     }
 
-    // Insert right after 'date' column if present at index 0, otherwise at index 0
     const insertPos = state.columns[0] && state.columns[0].type === 'date' ? 1 : 0;
     state.columns.splice(insertPos, 0, freshCol);
     return desiredType;
@@ -1328,39 +1957,39 @@
     const prevUnit = getSelectedUnit();
     state.selectedUnitId = unit.id;
 
-    // Auto-fill unitTitle if empty or still matching a known unit name
+    const lower = isLowerMode();
     const currentTitle = (state.header.unitTitle || '').trim();
     const isAutoTitle =
       currentTitle === '' ||
       currentTitle === prevUnit.name ||
-      UNITS.some((u) => u.name === currentTitle);
+      currentTitle === prevUnit.nameLower ||
+      UNITS.some((u) => u.name === currentTitle || u.nameLower === currentTitle);
 
     if (isAutoTitle) {
-      state.header.unitTitle = unit.id === 'free' ? '' : unit.name;
+      state.header.unitTitle = unit.id === 'free' ? '' : (lower ? unit.nameLower : unit.name);
     }
 
-    // Update Kyoto Standard examples box for the selected sport (keep visible)
-    const nextGuide = getStandardGuideForUnit(unit.id);
+    const nextGuide = getStandardGuideForUnit(unit.id, state.gradeMode);
     state.standardGuide = {
       visible: true,
       title: nextGuide.title,
       body: nextGuide.body,
+      height: state.standardGuide ? state.standardGuide.height : null,
     };
 
-    // Auto-sync target distance (m) / target time (sec) column for track & field events
     const addedColType = syncTrackTargetColumnForUnit(unit);
-
     clearAllSelections();
     renderAll();
     flashElement(dom.standardGuideBody);
     saveStateNow();
 
+    const displayName = lower ? unit.nameLower : unit.name;
     if (addedColType === 'targetDist') {
-      showToast(`「${unit.name}」の例示と目標記録（m）欄を反映しました`);
+      showToast(`「${displayName}」の例示と目標記録（m）欄を反映しました`);
     } else if (addedColType === 'targetTime') {
-      showToast(`「${unit.name}」の例示と目標タイム（秒）欄を反映しました`);
+      showToast(`「${displayName}」の例示と目標タイム（秒）欄を反映しました`);
     } else {
-      showToast(`「${unit.name}」の京都市スタンダード例示に切り替えました`);
+      showToast(`「${displayName}」の例示に切り替えました`);
     }
   }
 
@@ -1375,11 +2004,13 @@
   function reapplyStandardGuideForCurrentUnit() {
     const unit = getSelectedUnit();
     pushUndoSnapshot();
-    state.standardGuide = getStandardGuideForUnit(unit.id);
+    const prevH = state.standardGuide ? state.standardGuide.height : null;
+    state.standardGuide = getStandardGuideForUnit(unit.id, state.gradeMode);
+    state.standardGuide.height = prevH;
     renderStandardGuide();
     flashElement(dom.standardGuideBody);
     saveStateNow();
-    showToast(`「${unit.name}」の京都市スタンダード例示を再挿入しました`);
+    showToast(`「${isLowerMode() ? unit.nameLower : unit.name}」の標準例示を再挿入しました`);
   }
 
   function flashElement(el) {
@@ -1532,8 +2163,9 @@
       const col = getColumnById(target.colId);
       if (!col) return 'セル';
       const span = col.cells[target.rowIndex] ? col.cells[target.rowIndex].span : 1;
+      const unitStr = isLowerMode() ? 'じかんめ' : '時間目';
       const range =
-        span > 1 ? `${target.rowIndex + 1}〜${target.rowIndex + span}時間目` : `${target.rowIndex + 1}時間目`;
+        span > 1 ? `${target.rowIndex + 1}〜${target.rowIndex + span}${unitStr}` : `${target.rowIndex + 1}${unitStr}`;
       return `${range}「${col.label.split('\n')[0]}」`;
     }
     if (target.kind === 'blockBody') {
@@ -1597,6 +2229,9 @@
     dom.a4Sheet.classList.toggle('mode-mono', !isColor);
     dom.a4Sheet.classList.toggle('mode-color', isColor);
 
+    const lower = isLowerMode();
+    dom.a4Sheet.classList.toggle('mode-lower', lower);
+
     dom.a4Sheet.classList.remove('zoom-fit', 'zoom-100', 'zoom-120');
     dom.a4Sheet.classList.add(`zoom-${state.zoom}`);
 
@@ -1616,6 +2251,9 @@
     });
     document.querySelectorAll('[data-color-mode]').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(btn.dataset.colorMode === state.colorMode));
+    });
+    document.querySelectorAll('[data-grade-mode]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.gradeMode === state.gradeMode));
     });
     document.querySelectorAll('[data-reflect-mode]').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(btn.dataset.reflectMode === state.reflectInsertMode));
@@ -1651,7 +2289,7 @@
   }
 
   function renderStandardGuide() {
-    const g = state.standardGuide || getStandardGuideForUnit(state.selectedUnitId);
+    const g = state.standardGuide || getStandardGuideForUnit(state.selectedUnitId, state.gradeMode);
     dom.standardGuideBox.hidden = !g.visible;
     if (dom.standardGuideTitle.innerText !== g.title) {
       dom.standardGuideTitle.textContent = g.title;
@@ -1659,6 +2297,18 @@
     if (dom.standardGuideBody.innerText !== g.body) {
       dom.standardGuideBody.textContent = g.body;
     }
+    dom.standardGuideBody.style.minHeight = g.height ? `${g.height}px` : '';
+
+    // Ensure bottom resize handle exists inside guide box
+    let handle = dom.standardGuideBox.querySelector('.box-resize-handle');
+    if (!handle) {
+      handle = document.createElement('div');
+      handle.className = 'box-resize-handle';
+      handle.title = '上下にドラッグして例示欄の高さを調整';
+      handle.addEventListener('pointerdown', (e) => startBoxResize(e, 'guide', null));
+      dom.standardGuideBox.appendChild(handle);
+    }
+
     dom.guideVisibleBadge.textContent = g.visible ? '表示中' : '非表示';
     dom.toggleGuideBoxBtn.setAttribute('aria-pressed', String(g.visible));
     dom.toggleGuideBoxBtn.textContent = g.visible ? '例示欄を隠す' : '例示欄を表示';
@@ -1684,6 +2334,8 @@
 
   function renderUnitAndGoalPresets() {
     const unit = getSelectedUnit();
+    const lower = isLowerMode();
+
     dom.unitChipGrid.innerHTML = '';
     UNITS.forEach((u) => {
       const btn = document.createElement('button');
@@ -1691,13 +2343,14 @@
       btn.className = `unit-chip${u.id === unit.id ? ' is-active' : ''}`;
       btn.dataset.unitId = u.id;
       btn.setAttribute('aria-pressed', String(u.id === unit.id));
-      btn.textContent = u.name;
+      btn.textContent = lower ? u.nameLower : u.name;
       dom.unitChipGrid.appendChild(btn);
     });
 
-    dom.goalCategoryBadge.textContent = unit.categoryLabel;
+    dom.goalCategoryBadge.textContent = lower ? unit.categoryLabelLower : unit.categoryLabel;
 
-    const keywords = GOAL_PRESETS[unit.category] || GOAL_PRESETS.free;
+    const presetMap = lower ? GOAL_PRESETS_LOWER : GOAL_PRESETS;
+    const keywords = presetMap[unit.category] || presetMap.free;
     dom.goalPresetChips.innerHTML = '';
     keywords.forEach((kw) => {
       const chip = document.createElement('button');
@@ -1712,8 +2365,9 @@
   }
 
   function renderReflectPointChips() {
+    const list = isLowerMode() ? REFLECT_POINTS_LOWER : REFLECT_POINTS;
     dom.reflectPointChips.innerHTML = '';
-    REFLECT_POINTS.forEach((phrase) => {
+    list.forEach((phrase) => {
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'preset-chip';
@@ -1762,6 +2416,17 @@
   }
 
   function renderHeaderFields() {
+    const lower = isLowerMode();
+    dom.unitBadgeText.textContent = lower ? 'たいいく がくしゅうカード' : '体育 学習カード';
+    dom.unitTitle.dataset.placeholder = lower
+      ? 'たんげんめい（れい：マットあそび）'
+      : '単元名（例：バスケットボール）';
+    dom.gradeInput.dataset.placeholder = lower ? '1' : '5';
+    dom.lblGrade.textContent = lower ? 'ねん' : '年';
+    dom.lblClass.textContent = lower ? 'くみ' : '組';
+    dom.lblNumber.textContent = lower ? 'ばん' : '番';
+    dom.lblName.textContent = lower ? 'なまえ' : '名前';
+
     document.querySelectorAll('[data-field]').forEach((el) => {
       const field = el.dataset.field;
       if (field in state.header && el.innerText !== state.header[field]) {
@@ -1785,18 +2450,24 @@
     return div;
   }
 
-  function computeColWidthsPercent() {
-    const hourWeight = state.orientation === 'landscape' ? 7 : 9;
-    const weights = [hourWeight];
-    state.columns.forEach((col) => {
-      const def = COLUMN_DEFS[col.type] || COLUMN_DEFS.reflection;
-      weights.push(def.weight);
-    });
-    const total = weights.reduce((acc, w) => acc + w, 0);
-    return weights.map((w) => `${((w / total) * 100).toFixed(2)}%`);
+  function createColResizeHandle(dividerIdx) {
+    const handle = document.createElement('div');
+    handle.className = 'col-resize-handle';
+    handle.title = '左右にドラッグして列の横幅を調整';
+    handle.addEventListener('pointerdown', (e) => startColumnResize(e, dividerIdx));
+    return handle;
+  }
+
+  function createRowResizeHandle(hourIdx) {
+    const handle = document.createElement('div');
+    handle.className = 'row-resize-handle';
+    handle.title = '上下にドラッグして行の縦の高さを調整';
+    handle.addEventListener('pointerdown', (e) => startRowResize(e, hourIdx));
+    return handle;
   }
 
   function renderTable() {
+    const lower = isLowerMode();
     const showMatchBadges = hasMatchColumns();
     const firstMatchColId =
       (state.columns.find((c) => c.type === 'opponent') ||
@@ -1813,6 +2484,7 @@
     dom.recordThead.innerHTML = '';
     const headTr = document.createElement('tr');
 
+    // Column 0: Hour header (with right-edge resize handle)
     const thHour = document.createElement('th');
     thHour.scope = 'col';
     const hourThEditor = createEditableDiv({
@@ -1822,8 +2494,12 @@
     });
     hourThEditor.setAttribute('aria-label', '時間の列見出し');
     thHour.appendChild(hourThEditor);
+    if (state.columns.length > 0) {
+      thHour.appendChild(createColResizeHandle(0));
+    }
     headTr.appendChild(thHour);
 
+    // Dynamic Column Headers
     state.columns.forEach((col, colIdx) => {
       const th = document.createElement('th');
       th.scope = 'col';
@@ -1850,10 +2526,17 @@
       inner.appendChild(editor);
 
       th.appendChild(inner);
+
+      // Right-edge column width resize handle on all except rightmost column
+      if (colIdx < state.columns.length - 1) {
+        th.appendChild(createColResizeHandle(colIdx + 1));
+      }
+
       headTr.appendChild(th);
     });
     dom.recordThead.appendChild(headTr);
 
+    // Tbody
     dom.recordTbody.innerHTML = '';
     for (let h = 0; h < state.hourCount; h += 1) {
       const hourData = state.hours[h];
@@ -1862,7 +2545,9 @@
       const isDoubleFlag = hourData.matchCount === 2;
 
       for (let m = 0; m < subRowCount; m += 1) {
+        const isLastSubRow = m === subRowCount - 1;
         const tr = document.createElement('tr');
+        tr.dataset.hourIdx = String(h);
         tr.className = isDoubleVisual
           ? (m === 0 ? 'hour-row-start row-double-first' : 'hour-row-second row-double-second')
           : 'hour-row-start row-single';
@@ -1894,6 +2579,7 @@
           }
 
           tdHour.appendChild(inner);
+          tdHour.appendChild(createRowResizeHandle(h));
           tr.appendChild(tdHour);
         }
 
@@ -1914,7 +2600,11 @@
               wrap.appendChild(badge);
             }
 
-            const ph = col.type === 'opponent' && isDoubleVisual ? `第${m + 1}試合` : def.placeholder;
+            let ph = lower ? def.placeholderLower : def.placeholder;
+            if (col.type === 'opponent' && isDoubleVisual) {
+              ph = lower ? `${m + 1}かいめ` : `第${m + 1}試合`;
+            }
+
             wrap.appendChild(
               createEditableDiv({
                 text: col.matchCells[h][m],
@@ -1923,6 +2613,9 @@
               })
             );
             td.appendChild(wrap);
+            if (isLastSubRow) {
+              td.appendChild(createRowResizeHandle(h));
+            }
             tr.appendChild(td);
             return;
           }
@@ -1949,9 +2642,11 @@
             wrap.appendChild(badge);
           }
 
-          let placeholder = def.placeholder;
+          let placeholder = lower ? def.placeholderLower : def.placeholder;
           if (col.type === 'reflection' && cellData.span > 1) {
-            placeholder = `${h + 1}〜${h + cellData.span}時間目のふりかえり`;
+            placeholder = lower
+              ? `${h + 1}〜${h + cellData.span}じかんめの ふりかえり`
+              : `${h + 1}〜${h + cellData.span}時間目のふりかえり`;
           }
 
           const editor = createEditableDiv({
@@ -1963,12 +2658,16 @@
           wrap.appendChild(editor);
 
           td.appendChild(wrap);
+          // Bottom resize handle controls the last hour covered by this cell
+          td.appendChild(createRowResizeHandle(h + cellData.span - 1));
           tr.appendChild(td);
         });
 
         dom.recordTbody.appendChild(tr);
       }
     }
+
+    applyRowHeightsToDom();
 
     if (selectedCell) {
       if (getMergeCellInfo(selectedCell.colId, selectedCell.rowIndex)) updateCellSelectionUI();
@@ -1981,6 +2680,7 @@
   }
 
   function renderBlocks() {
+    const lower = isLowerMode();
     dom.sheetBlocksArea.innerHTML = '';
     const isEmpty = state.blocks.length === 0;
     dom.sheetBlocksArea.classList.toggle('is-empty', isEmpty);
@@ -2004,7 +2704,7 @@
 
       const titleEditor = createEditableDiv({
         text: blk.title,
-        placeholder: def.title,
+        placeholder: lower ? def.titleLower : def.title,
         className: 'block-title-editor',
         attrs: { blockTitle: blk.id },
       });
@@ -2022,15 +2722,22 @@
 
       const bodyEditor = createEditableDiv({
         text: blk.body,
-        placeholder: def.placeholder,
+        placeholder: lower ? def.placeholderLower : def.placeholder,
         className: 'block-body-editor',
         attrs: { blockBody: blk.id },
       });
       bodyEditor.setAttribute('aria-multiline', 'true');
       bodyEditor.setAttribute('aria-label', `${blk.title}の入力欄`);
+      if (blk.height) bodyEditor.style.minHeight = `${blk.height}px`;
+
+      const resizeHandle = document.createElement('div');
+      resizeHandle.className = 'box-resize-handle';
+      resizeHandle.title = '上下にドラッグして欄の高さを調整';
+      resizeHandle.addEventListener('pointerdown', (e) => startBoxResize(e, 'block', blk.id));
 
       box.appendChild(header);
       box.appendChild(bodyEditor);
+      box.appendChild(resizeHandle);
       dom.sheetBlocksArea.appendChild(box);
     });
   }
@@ -2240,7 +2947,7 @@
     state.hourCount = nextCount;
     state.columns.forEach((col) => {
       if (col.kind === 'mergeable') {
-        col.cells = normalizeMergeCells(col.cells, state.hourCount, col.type);
+        col.cells = normalizeMergeCells(col.cells, state.hourCount, col.type, state.gradeMode);
       }
     });
     if (selectedCell && selectedCell.rowIndex >= state.hourCount) clearCellSelection();
@@ -2321,6 +3028,7 @@
       activeTab: state.activeTab,
       zoom: state.zoom,
       colorMode: state.colorMode,
+      gradeMode: state.gradeMode,
     });
     clearAllSelections();
     lastEditableTarget = null;
@@ -2470,6 +3178,10 @@
     });
 
     dom.recordThead.addEventListener('dragstart', (e) => {
+      if (e.target.closest('.col-resize-handle')) {
+        e.preventDefault();
+        return;
+      }
       const th = e.target.closest('th.th-draggable');
       if (!th) return;
       const activeEl = document.activeElement;
@@ -2481,6 +3193,10 @@
     });
 
     dom.sheetBlocksArea.addEventListener('dragstart', (e) => {
+      if (e.target.closest('.box-resize-handle')) {
+        e.preventDefault();
+        return;
+      }
       const blk = e.target.closest('.sheet-block');
       if (!blk || e.target.closest('.block-body-editor')) return;
       startDrag(e, { dragType: 'move-block', blockId: blk.dataset.blockId });
@@ -2615,6 +3331,10 @@
       btn.addEventListener('click', () => setColorMode(btn.dataset.colorMode));
     });
 
+    document.querySelectorAll('[data-grade-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => setGradeMode(btn.dataset.gradeMode));
+    });
+
     dom.allOneMatchBtn.addEventListener('click', () => setAllMatchCounts(1));
     dom.allTwoMatchBtn.addEventListener('click', () => setAllMatchCounts(2));
     dom.hourMatchChips.addEventListener('click', (e) => {
@@ -2622,7 +3342,12 @@
       if (btn) toggleHourMatchCount(Number(btn.dataset.toggleHour));
     });
 
-    // Kyoto Standard Examples Box Controls (Panel & On-Canvas)
+    // Grid Resize Panel Buttons
+    dom.allRowsShorterBtn.addEventListener('click', () => adjustAllRowHeightsByDelta(-14));
+    dom.allRowsTallerBtn.addEventListener('click', () => adjustAllRowHeightsByDelta(14));
+    dom.resetGridSizesBtn.addEventListener('click', resetAllGridSizes);
+
+    // Kyoto Standard Examples Box Controls
     dom.toggleGuideBoxBtn.addEventListener('click', () => setGuideBoxVisible(!state.standardGuide.visible));
     dom.reapplyStandardGuideBtn.addEventListener('click', reapplyStandardGuideForCurrentUnit);
     dom.canvasReapplyGuideBtn.addEventListener('click', reapplyStandardGuideForCurrentUnit);
@@ -2735,7 +3460,7 @@
       if (delMyBtn) { deleteFromMyList(delMyBtn.dataset.mylistDel); }
     });
 
-    // Merge / Split & Floating Toolbars
+    // Merge / Split & Floating Toolbars (including Row Height & Column Width step buttons)
     dom.panelMergeUpBtn.addEventListener('click', performMergeUp);
     dom.panelMergeDownBtn.addEventListener('click', performMergeDown);
     dom.panelSplitBtn.addEventListener('click', performSplit);
@@ -2747,10 +3472,14 @@
     dom.floatMergeUpBtn.addEventListener('click', performMergeUp);
     dom.floatMergeDownBtn.addEventListener('click', performMergeDown);
     dom.floatSplitBtn.addEventListener('click', performSplit);
+    dom.floatRowShorterBtn.addEventListener('click', () => adjustSelectedRowHeightByDelta(-16));
+    dom.floatRowTallerBtn.addEventListener('click', () => adjustSelectedRowHeightByDelta(16));
 
     dom.floatingColBar.addEventListener('mousedown', (e) => e.preventDefault());
     dom.floatColLeftBtn.addEventListener('click', () => { if (selectedColId) moveColumnById(selectedColId, -1); });
     dom.floatColRightBtn.addEventListener('click', () => { if (selectedColId) moveColumnById(selectedColId, 1); });
+    dom.floatColNarrowerBtn.addEventListener('click', () => { if (selectedColId) adjustColumnWidthByStep(selectedColId, 0.82); });
+    dom.floatColWiderBtn.addEventListener('click', () => { if (selectedColId) adjustColumnWidthByStep(selectedColId, 1.22); });
     dom.floatColEvalToggleBtn.addEventListener('click', () => { if (selectedColId) toggleEvalColumnStyle(selectedColId); });
     dom.floatColDeleteBtn.addEventListener('click', () => { if (selectedColId) deleteColumnById(selectedColId); });
 
@@ -2762,7 +3491,8 @@
       pushUndoSnapshot();
       const collapsed = state.panelCollapsed;
       const tab = state.activeTab;
-      state = createDefaultState();
+      const gm = state.gradeMode;
+      state = createDefaultState(gm);
       state.panelCollapsed = collapsed;
       state.activeTab = tab;
       dom.resetModal.hidden = true;
@@ -2773,7 +3503,7 @@
       showToast('初期状態に戻しました');
     });
 
-    // Contenteditable Input Sync (with 1-shot Undo capture per focus session)
+    // Contenteditable Input Sync
     dom.a4Sheet.addEventListener('input', (e) => {
       const el = e.target;
       if (!(el instanceof HTMLElement)) return;
@@ -2911,12 +3641,14 @@
     });
 
     dom.recordThead.addEventListener('click', (e) => {
+      if (e.target.closest('.col-resize-handle')) return;
       const th = e.target.closest('th.th-draggable');
       if (!th) { clearAllSelections(); return; }
       selectColumnHeader(th.dataset.colId);
     });
 
     dom.recordTbody.addEventListener('click', (e) => {
+      if (e.target.closest('.row-resize-handle')) return;
       const toggleBtn = e.target.closest('[data-canvas-toggle-hour]');
       if (toggleBtn) {
         e.stopPropagation();

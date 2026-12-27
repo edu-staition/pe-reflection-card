@@ -132,9 +132,17 @@
               </div>
             </section>
 
-            <!-- 印刷色・表示サイズ・リセット -->
+            <!-- 印刷色・学年表記・表示サイズ・リセット -->
             <section class="control-section" aria-labelledby="sec-tools">
-              <h2 class="section-heading" id="sec-tools">印刷色・表示サイズ</h2>
+              <h2 class="section-heading" id="sec-tools">学年表記・印刷色・サイズ</h2>
+              <div class="chip-group chip-group-2" role="group" aria-label="学年表記モード">
+                <button type="button" class="chip-btn chip-btn-sm" data-grade-mode="upper" aria-pressed="true">
+                  通常（漢字）
+                </button>
+                <button type="button" class="chip-btn chip-btn-sm" data-grade-mode="lower" aria-pressed="false">
+                  低学年（ひらがな）
+                </button>
+              </div>
               <div class="chip-group chip-group-2" role="group" aria-label="印刷カラーモード">
                 <button type="button" class="chip-btn chip-btn-sm" data-color-mode="mono" aria-pressed="true">
                   モノクロ印刷
@@ -242,6 +250,25 @@
               <div class="active-parts-list" id="activeColumnsList">
                 <!-- JSで動的生成 -->
               </div>
+            </section>
+
+            <!-- マスの幅・高さの自由調整 -->
+            <section class="control-section" aria-labelledby="sec-cell-resize">
+              <h2 class="section-heading" id="sec-cell-resize">マスの幅・高さ調整（縦・横）</h2>
+              <p class="helper-text">
+                表の見出しの<strong>右端（タテ線）</strong>をドラッグで<strong>横幅</strong>、各時間の<strong>下端（ヨコ線）</strong>をドラッグで<strong>縦の高さ</strong>を自由に調整できます。セルや見出しタップ時のバーからも調整可能です。
+              </p>
+              <div class="chip-group chip-group-2">
+                <button type="button" class="chip-btn chip-btn-sm" id="allRowsShorterBtn">
+                  全行をせまく −
+                </button>
+                <button type="button" class="chip-btn chip-btn-sm" id="allRowsTallerBtn">
+                  全行をひろく ＋
+                </button>
+              </div>
+              <button type="button" class="action-btn" id="resetGridSizesBtn">
+                ↺ 幅・高さを標準に戻す
+              </button>
             </section>
           </div>
 
@@ -426,6 +453,10 @@
         </div>
 
         <div class="toolbar-group toolbar-right">
+          <div class="segmented-mini" role="group" aria-label="学年表記切替">
+            <button type="button" class="seg-btn" data-grade-mode="upper" aria-pressed="true">通常</button>
+            <button type="button" class="seg-btn" data-grade-mode="lower" aria-pressed="false">低学年</button>
+          </div>
           <div class="segmented-mini" role="group" aria-label="印刷カラー切替">
             <button type="button" class="seg-btn" data-color-mode="mono" aria-pressed="true">モノクロ</button>
             <button type="button" class="seg-btn" data-color-mode="color" aria-pressed="false">カラー</button>
@@ -472,7 +503,7 @@
             <header class="card-header">
               <div class="card-header-top">
                 <div class="unit-title-box">
-                  <span class="unit-badge">体育 学習カード</span>
+                  <span class="unit-badge" id="unitBadgeText">体育 学習カード</span>
                   <div
                     class="editable-field unit-title-input"
                     id="unitTitle"
@@ -488,12 +519,13 @@
                   <div class="student-info-row">
                     <span
                       class="editable-inline student-num"
+                      id="gradeInput"
                       contenteditable="true"
                       role="textbox"
                       aria-label="学年"
                       data-field="grade"
                       data-placeholder="5"
-                    ></span><span class="student-label">年</span>
+                    ></span><span class="student-label" id="lblGrade">年</span>
                     <span
                       class="editable-inline student-num"
                       contenteditable="true"
@@ -501,7 +533,7 @@
                       aria-label="組"
                       data-field="className"
                       data-placeholder=" "
-                    ></span><span class="student-label">組</span>
+                    ></span><span class="student-label" id="lblClass">組</span>
                     <span
                       class="editable-inline student-num"
                       contenteditable="true"
@@ -509,10 +541,10 @@
                       aria-label="番号"
                       data-field="number"
                       data-placeholder=" "
-                    ></span><span class="student-label">番</span>
+                    ></span><span class="student-label" id="lblNumber">番</span>
                   </div>
                   <div class="student-name-row">
-                    <span class="student-label">名前</span>
+                    <span class="student-label" id="lblName">名前</span>
                     <div
                       class="editable-inline student-name"
                       contenteditable="true"
@@ -574,7 +606,7 @@
             </section>
 
             <!-- セル選択時のフローティング操作バー -->
-            <div class="floating-cell-bar" id="floatingCellBar" hidden role="toolbar" aria-label="選択セルの結合・分解操作">
+            <div class="floating-cell-bar" id="floatingCellBar" hidden role="toolbar" aria-label="選択セルの結合・分解・高さ操作">
               <span class="floating-cell-label" id="floatingCellLabel"></span>
               <button type="button" class="float-btn" id="floatMergeUpBtn" title="上の時間と結合">
                 ↑ 上と結合
@@ -585,16 +617,28 @@
               <button type="button" class="float-btn float-btn-split" id="floatSplitBtn" title="1時間ずつに分解">
                 ✂ 分解
               </button>
+              <button type="button" class="float-btn" id="floatRowShorterBtn" title="この行の高さをせまくする">
+                ↕ せまく
+              </button>
+              <button type="button" class="float-btn" id="floatRowTallerBtn" title="この行の高さをひろくする">
+                ↕ ひろく
+              </button>
             </div>
 
             <!-- 列見出し選択時のフローティング操作バー -->
-            <div class="floating-cell-bar floating-col-bar" id="floatingColBar" hidden role="toolbar" aria-label="列の並び替え・削除操作">
+            <div class="floating-cell-bar floating-col-bar" id="floatingColBar" hidden role="toolbar" aria-label="列の並び替え・幅調整・削除操作">
               <span class="floating-cell-label" id="floatingColLabel"></span>
               <button type="button" class="float-btn" id="floatColLeftBtn" title="左へ移動">
                 ◀ 左へ
               </button>
               <button type="button" class="float-btn" id="floatColRightBtn" title="右へ移動">
                 ▶ 右へ
+              </button>
+              <button type="button" class="float-btn" id="floatColNarrowerBtn" title="この列の横幅をせまくする">
+                ↔ せまく
+              </button>
+              <button type="button" class="float-btn" id="floatColWiderBtn" title="この列の横幅をひろくする">
+                ↔ ひろく
               </button>
               <button type="button" class="float-btn" id="floatColEvalToggleBtn" hidden title="評価記号を切り替え">
                 ◎○△ ⇄ ☆☆☆

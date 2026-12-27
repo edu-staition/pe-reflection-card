@@ -1142,7 +1142,10 @@ body.print-preview-mode .canvas-match-toggle,
 body.print-preview-mode .merge-span-badge,
 body.print-preview-mode .col-drag-handle,
 body.print-preview-mode .block-controls,
-body.print-preview-mode .standard-guide-actions {
+body.print-preview-mode .standard-guide-actions,
+body.print-preview-mode .col-resize-handle,
+body.print-preview-mode .row-resize-handle,
+body.print-preview-mode .box-resize-handle {
   display: none !important;
 }
 
@@ -1210,6 +1213,25 @@ body.print-preview-mode .sheet-blocks-area.is-empty {
   --sheet-th-text: #1e3a8a;
   --sheet-block-friend-bg: #fef3c7;
   --sheet-block-teacher-bg: #dcfce7;
+}
+
+/* Lower-Grade Hiragana Friendly Typography */
+.a4-sheet.mode-lower {
+  font-family: "M PLUS Rounded 1c", "BIZ UDPGothic", "UD デジタル 教科書体 N-R", "Hiragino Maru Gothic ProN", sans-serif;
+}
+
+.a4-sheet.mode-lower .record-table thead th {
+  font-size: 13.5px;
+}
+
+.a4-sheet.mode-lower .cell-editor,
+.a4-sheet.mode-lower .hour-label-editor {
+  font-size: 13.5px;
+}
+
+.a4-sheet.mode-lower .standard-guide-body {
+  font-size: 12.5px;
+  line-height: 1.6;
 }
 
 .a4-sheet.orientation-portrait {
@@ -1522,6 +1544,123 @@ body.print-preview-mode .sheet-blocks-area.is-empty {
   table-layout: fixed;
   border: 2px solid var(--sheet-line-strong);
   background: #ffffff;
+}
+
+.record-table.has-custom-heights {
+  height: auto;
+}
+
+.record-table.has-custom-heights .row-single .cell-match-wrap,
+.record-table.has-custom-heights .cell-match-wrap,
+.record-table.has-custom-heights .cell-mergeable-wrap {
+  min-height: 0;
+}
+
+/* =========================================================
+   Direct Resize Handles (Column Width & Row/Box Height)
+   ========================================================= */
+
+.col-resize-handle {
+  position: absolute;
+  top: 0;
+  right: -6px;
+  width: 12px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 12;
+  touch-action: none;
+}
+
+.col-resize-handle::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 5px;
+  width: 2px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background-color 0.12s ease, width 0.12s ease, left 0.12s ease;
+}
+
+.col-resize-handle:hover::after,
+.col-resize-handle.is-resizing::after {
+  background: var(--accent);
+  width: 4px;
+  left: 4px;
+}
+
+.row-resize-handle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 12px;
+  cursor: row-resize;
+  z-index: 11;
+  touch-action: none;
+}
+
+.row-resize-handle::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 5px;
+  height: 2px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background-color 0.12s ease, height 0.12s ease, top 0.12s ease;
+}
+
+.row-resize-handle:hover::after,
+.row-resize-handle.is-resizing::after {
+  background: var(--accent);
+  height: 4px;
+  top: 4px;
+}
+
+.sheet-block,
+.standard-guide-box {
+  position: relative;
+}
+
+.box-resize-handle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 10px;
+  cursor: row-resize;
+  z-index: 10;
+  touch-action: none;
+}
+
+.box-resize-handle::after {
+  content: "";
+  position: absolute;
+  left: 35%;
+  right: 35%;
+  top: 4px;
+  height: 3px;
+  border-radius: 999px;
+  background: transparent;
+  transition: background-color 0.12s ease;
+}
+
+.box-resize-handle:hover::after,
+.box-resize-handle.is-resizing::after {
+  background: var(--accent);
+}
+
+body.is-resizing-col {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+body.is-resizing-row {
+  cursor: row-resize !important;
+  user-select: none !important;
 }
 
 .record-table th,
@@ -2205,6 +2344,9 @@ body.print-preview-mode .sheet-blocks-area.is-empty {
   .col-drag-handle,
   .block-controls,
   .standard-guide-actions,
+  .col-resize-handle,
+  .row-resize-handle,
+  .box-resize-handle,
   .toast-message,
   .file-drop-overlay,
   .modal-backdrop {
@@ -2268,6 +2410,10 @@ body.print-preview-mode .sheet-blocks-area.is-empty {
     height: 100% !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
+  }
+
+  .record-table.has-custom-heights {
+    height: auto !important;
   }
 
   .row-single .cell-match-wrap,
