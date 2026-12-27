@@ -151,6 +151,32 @@
                   カラーモード
                 </button>
               </div>
+
+              <!-- 文字の大きさスライダー（パネル内） -->
+              <div class="font-slider-box">
+                <div class="font-slider-head">
+                  <label class="font-slider-label" for="panelFontScaleSlider">文字の大きさ</label>
+                  <button type="button" class="font-scale-reset-badge" data-font-scale-reset title="タップで標準(100%)に戻す">
+                    <span data-font-scale-display>100%</span>
+                  </button>
+                </div>
+                <div class="font-slider-row">
+                  <span class="font-glyph font-glyph-sm" aria-hidden="true">あ</span>
+                  <input
+                    type="range"
+                    id="panelFontScaleSlider"
+                    class="font-range-input"
+                    min="75"
+                    max="135"
+                    step="5"
+                    value="100"
+                    data-font-scale-slider
+                    aria-label="文字の大きさ（左で小さく、右で大きく）"
+                  >
+                  <span class="font-glyph font-glyph-lg" aria-hidden="true">あ</span>
+                </div>
+              </div>
+
               <div class="chip-group chip-group-3" role="group" aria-label="キャンバス表示サイズ">
                 <button type="button" class="chip-btn chip-btn-sm" data-zoom="fit" aria-pressed="true">画面にfit</button>
                 <button type="button" class="chip-btn chip-btn-sm" data-zoom="100" aria-pressed="false">標準 100%</button>
@@ -437,19 +463,39 @@
       <!-- 編集時・上部アクションバー -->
       <div class="workspace-toolbar" id="editToolbar" aria-label="上部ツールバー">
         <div class="toolbar-group toolbar-left">
-          <button type="button" class="tool-btn" id="topUndoBtn" disabled title="元に戻す (Ctrl+Z)">
+          <button type="button" class="tool-btn" id="topUndoBtn" disabled title="1つ前の状態に戻す (Ctrl+Z)">
             ↶ 元に戻す
           </button>
-          <button type="button" class="tool-btn" id="topRedoBtn" disabled title="やり直す (Ctrl+Y)">
+          <button type="button" class="tool-btn" id="topRedoBtn" disabled title="戻した操作をやり直す (Ctrl+Y)">
             ↷ やり直す
           </button>
           <span class="toolbar-sep" aria-hidden="true"></span>
-          <button type="button" class="tool-btn" id="topSaveAsBtn" title="名前をつけて保存">
-            💾 名前をつけて保存
+          <button type="button" class="tool-btn" id="topSaveAsBtn" title="カードに名前をつけて保存">
+            💾 保存
           </button>
-          <button type="button" class="tool-btn" id="topOpenFileBtn" title="JSONファイルを開く">
+          <button type="button" class="tool-btn" id="topOpenFileBtn" title="保存したカードを開く">
             📂 開く
           </button>
+          <span class="toolbar-sep" aria-hidden="true"></span>
+          <!-- 文字の大きさクイックスライダー（左で小さく、右で大きく） -->
+          <div class="toolbar-font-control" title="左右にスライドして文字の大きさを調整">
+            <span class="font-glyph font-glyph-sm" aria-hidden="true">あ</span>
+            <input
+              type="range"
+              id="topFontScaleSlider"
+              class="font-range-input font-range-compact"
+              min="75"
+              max="135"
+              step="5"
+              value="100"
+              data-font-scale-slider
+              aria-label="文字の大きさ（左で小さく、右で大きく）"
+            >
+            <span class="font-glyph font-glyph-lg" aria-hidden="true">あ</span>
+            <button type="button" class="font-scale-reset-badge" data-font-scale-reset title="タップで標準(100%)に戻す">
+              <span data-font-scale-display>100%</span>
+            </button>
+          </div>
         </div>
 
         <div class="toolbar-group toolbar-right">
@@ -466,6 +512,9 @@
           </button>
           <button type="button" class="tool-btn tool-btn-primary" id="topPrintBtn">
             🖨 PDF保存 / 印刷
+          </button>
+          <button type="button" class="tool-btn tool-btn-help" id="topHelpBtn" title="かんたん使い方ガイドを開く">
+            ❓ 使い方
           </button>
           <span class="toolbar-save-mini" id="toolbarSaveStatus">自動保存済み</span>
         </div>
@@ -710,6 +759,111 @@
       <div class="modal-actions">
         <button type="button" class="action-btn" id="resetCancelBtn">キャンセル</button>
         <button type="button" class="action-btn action-btn-danger" id="resetConfirmBtn">初期状態に戻す</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- パソコン初心者向け かんたん使い方ガイドモーダル -->
+  <div class="modal-backdrop guide-modal-backdrop" id="guideModal" hidden>
+    <div class="modal-dialog guide-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+      <div class="guide-modal-top">
+        <span class="guide-step-pill" id="guideStepPill">ステップ 1 / 3</span>
+        <button type="button" class="guide-skip-btn" id="guideSkipBtn">スキップしてすぐ使う ✕</button>
+      </div>
+
+      <!-- Slide 1: 型と種目をえらぶ -->
+      <div class="guide-slide" data-guide-slide="0">
+        <div class="guide-hero-icon" aria-hidden="true">📋</div>
+        <h2 class="guide-title" id="guideModalTitle">まずは「型」と「種目」をえらぶだけ！</h2>
+        <p class="guide-lead">むずかしい操作はいりません。2つのボタンで土台ができあがります。</p>
+        <div class="guide-points">
+          <div class="guide-point-item">
+            <span class="guide-num">1</span>
+            <div class="guide-point-text">
+              左の <strong>「基本」</strong> から <strong>初期テンプレート</strong>（ボール運動・器械運動・陸上など）を1回クリック
+            </div>
+          </div>
+          <div class="guide-point-item">
+            <span class="guide-num">2</span>
+            <div class="guide-point-text">
+              <strong>「単元」</strong> タブで種目をえらぶと、<strong>京都市スタンダードの例示</strong> も自動で入ります
+            </div>
+          </div>
+        </div>
+        <div class="guide-tip">
+          💡 あとからいつでも変更できるので、気軽に押してみてください！
+        </div>
+      </div>
+
+      <!-- Slide 2: 直接書いてそのまま印刷 -->
+      <div class="guide-slide" data-guide-slide="1" hidden>
+        <div class="guide-hero-icon" aria-hidden="true">✏️</div>
+        <h2 class="guide-title">白い用紙をクリックして入力 → そのまま印刷！</h2>
+        <p class="guide-lead">紙に書きこむような感覚で、そのまま文字をなおせます。</p>
+        <div class="guide-points">
+          <div class="guide-point-item">
+            <span class="guide-num">1</span>
+            <div class="guide-point-text">
+              真ん中の白い用紙の <strong>変えたい場所をクリック</strong> して、自由に文字を入力・修正できます
+            </div>
+          </div>
+          <div class="guide-point-item">
+            <span class="guide-num">2</span>
+            <div class="guide-point-text">
+              できたら上の <strong>「👁 印刷プレビュー」</strong> で確認し、<strong>「🖨 PDF保存 / 印刷」</strong> でA4サイズ1枚に印刷できます
+            </div>
+          </div>
+        </div>
+        <div class="guide-tip">
+          💡 まちがえても、左上の <strong>「↶ 元に戻す」</strong> でいつでも1つ前に戻せるので安心です！
+        </div>
+      </div>
+
+      <!-- Slide 3: ほかにもこんなことができるよ -->
+      <div class="guide-slide" data-guide-slide="2" hidden>
+        <div class="guide-hero-icon" aria-hidden="true">✨</div>
+        <h2 class="guide-title">ほかにも、こんなことができます！</h2>
+        <p class="guide-lead">授業や学年にあわせて、必要なときに使ってみてください。</p>
+        <div class="guide-feature-grid">
+          <div class="guide-feature-card">
+            <div class="gf-title">🔤 低学年モード（ひらがな）</div>
+            <div class="gf-desc">上の「低学年」ボタンで、ぜんぶやさしいひらがな表記に変わります</div>
+          </div>
+          <div class="guide-feature-card">
+            <div class="gf-title">🔠 文字サイズ・マスの幅調整</div>
+            <div class="gf-desc">上の「あ━あ」スライダーで文字サイズ変更、表の線を動かして幅・高さ調整もOK</div>
+          </div>
+          <div class="guide-feature-card">
+            <div class="gf-title">🧩 1時間2試合・セル結合・パーツ追加</div>
+            <div class="gf-desc">2試合の2段分けや、ふりかえり欄の結合、友だち・先生コメント欄の追加もワンタップ</div>
+          </div>
+          <div class="guide-feature-card">
+            <div class="gf-title">💾 保存してつづきから再編集</div>
+            <div class="gf-desc">「保存」からファイルやマイリストに残しておけば、何度でも呼び出して直せます</div>
+          </div>
+        </div>
+        <div class="guide-tip">
+          💡 使い方をもう一度見たいときは、右上の <strong>「❓ 使い方」</strong> からいつでも開けます。
+        </div>
+      </div>
+
+      <div class="guide-modal-footer">
+        <div class="guide-dots" aria-hidden="true">
+          <span class="guide-dot is-active" data-guide-dot="0"></span>
+          <span class="guide-dot" data-guide-dot="1"></span>
+          <span class="guide-dot" data-guide-dot="2"></span>
+        </div>
+
+        <div class="guide-nav-row">
+          <button type="button" class="action-btn" id="guidePrevBtn" hidden>← もどる</button>
+          <button type="button" class="action-btn action-btn-accent" id="guideNextBtn">つぎへ →</button>
+          <button type="button" class="action-btn action-btn-accent" id="guideFinishBtn" hidden>はじめる！</button>
+        </div>
+
+        <label class="guide-dont-show">
+          <input type="checkbox" id="guideDontShowAgain" checked>
+          <span>次回から自動で表示しない</span>
+        </label>
       </div>
     </div>
   </div>

@@ -3,8 +3,11 @@
 
   const STORAGE_KEY = 'pe_reflection_card_state_v1';
   const STORAGE_MYLIST_KEY = 'pe_reflection_card_mylist_v1';
+  const STORAGE_GUIDE_SEEN_KEY = 'pe_reflection_card_guide_seen_v1';
   const MAX_HOURS = 8;
   const MIN_HOURS = 4;
+  const MIN_FONT_SCALE = 75;
+  const MAX_FONT_SCALE = 135;
   const MAX_UNDO = 35;
   const DRAG_MIME = 'application/x-pe-card-drag';
 
@@ -400,6 +403,7 @@
       orientation: 'portrait',
       colorMode: 'mono',
       gradeMode: lower ? 'lower' : 'upper',
+      fontScale: 100,
       hourCount: 6,
       zoom: 'fit',
       panelCollapsed: false,
@@ -438,6 +442,7 @@
       base.activeTab = keepUI.activeTab;
       base.zoom = keepUI.zoom;
       base.colorMode = keepUI.colorMode || 'mono';
+      base.fontScale = sanitizePositiveNumber(keepUI.fontScale, MIN_FONT_SCALE, MAX_FONT_SCALE) || 100;
     }
 
     if (templateKey === 'ball') {
@@ -638,6 +643,7 @@
     base.orientation = raw.orientation === 'landscape' ? 'landscape' : 'portrait';
     base.colorMode = raw.colorMode === 'color' ? 'color' : 'mono';
     base.gradeMode = gradeMode;
+    base.fontScale = sanitizePositiveNumber(raw.fontScale, MIN_FONT_SCALE, MAX_FONT_SCALE) || 100;
     const hc = Number(raw.hourCount);
     base.hourCount = Number.isInteger(hc) && hc >= MIN_HOURS && hc <= MAX_HOURS ? hc : 6;
     base.zoom = ['fit', '100', '120'].includes(raw.zoom) ? raw.zoom : 'fit';
@@ -775,6 +781,8 @@
   let undoStack = [];
   let redoStack = [];
   let pendingTextUndoSnapshot = null;
+  let pendingFontUndoSnapshot = null;
+  let guideSlideIndex = 0;
   let saveTimer = null;
   let toastTimer = null;
 
@@ -822,6 +830,7 @@
     topOpenFileBtn: document.getElementById('topOpenFileBtn'),
     topPreviewBtn: document.getElementById('topPreviewBtn'),
     topPrintBtn: document.getElementById('topPrintBtn'),
+    topHelpBtn: document.getElementById('topHelpBtn'),
     previewBanner: document.getElementById('previewBanner'),
     previewMetaText: document.getElementById('previewMetaText'),
     previewPrintBtn: document.getElementById('previewPrintBtn'),
@@ -872,6 +881,13 @@
     resetModal: document.getElementById('resetModal'),
     resetCancelBtn: document.getElementById('resetCancelBtn'),
     resetConfirmBtn: document.getElementById('resetConfirmBtn'),
+    guideModal: document.getElementById('guideModal'),
+    guideStepPill: document.getElementById('guideStepPill'),
+    guideSkipBtn: document.getElementById('guideSkipBtn'),
+    guidePrevBtn: document.getElementById('guidePrevBtn'),
+    guideNextBtn: document.getElementById('guideNextBtn'),
+    guideFinishBtn: document.getElementById('guideFinishBtn'),
+    guideDontShowAgain: document.getElementById('guideDontShowAgain'),
   };
 
   const dynamicPrintStyle = document.createElement('style');
@@ -2232,6 +2248,9 @@
     const lower = isLowerMode();
     dom.a4Sheet.classList.toggle('mode-lower', lower);
 
+    const scale = (state.fontScale || 100) / 100;
+    dom.a4Sheet.style.setProperty('--sheet-font-scale', String(scale));
+
     dom.a4Sheet.classList.remove('zoom-fit', 'zoom-100', 'zoom-120');
     dom.a4Sheet.classList.add(`zoom-${state.zoom}`);
 
@@ -2257,6 +2276,14 @@
     });
     document.querySelectorAll('[data-reflect-mode]').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(btn.dataset.reflectMode === state.reflectInsertMode));
+    });
+
+    const scaleVal = String(state.fontScale || 100);
+    document.querySelectorAll('[data-font-scale-slider]').forEach((input) => {
+      if (input.value !== scaleVal) input.value = scaleVal;
+    });
+    document.querySelectorAll('[data-font-scale-display]').forEach((el) => {
+      el.textContent = `${scaleVal}%`;
     });
 
     let doubleCount = 0;
@@ -3029,6 +3056,7 @@
       zoom: state.zoom,
       colorMode: state.colorMode,
       gradeMode: state.gradeMode,
+      fontScale: state.fontScale,
     });
     clearAllSelections();
     lastEditableTarget = null;
@@ -3042,6 +3070,85 @@
       simple: '④ シンプル汎用型',
     };
     showToast(`テンプレート「${names[templateKey] || templateKey}」を適用しました`);
+  }
+
+  // =========================================================
+  // Font Scale Slider & Beginner Onboarding Guide Modal
+  // =========================================================
+
+  function setFontScaleLive(nextScale) {
+    const clamped = Math.min(Math.max(Math.round(Number(nextScale) || 100), MIN_FONT_SCALE), MAX_FONT_SCALE);
+    state.fontScale = clamped;
+    dom.a4Sheet.style.setProperty('--sheet-font-scale', String(clamped / 100));
+    document.querySelectorAll('[data-font-scale-slider]').forEach((input) => {
+      if (Number(input.value) !== clamped) input.value = String(clamped);
+    });
+    document.querySelectorAll('[data-font-scale-display]').forEach((el) => {
+      el.textContent = `${clamped}%`;
+    });
+    if (selectedCell) updateCellSelectionUI();
+    if (selectedColId) updateColSelectionUI();
+    scheduleSave();
+  }
+
+  function resetFontScale() {
+    if (state.fontScale === 100) return;
+    pushUndoSnapshot();
+    setFontScaleLive(100);
+    saveStateNow();
+    showToast('文字の大きさを標準（100%）に戻しました');
+  }
+
+  function renderGuideSlide() {
+    const slides = document.querySelectorAll('[data-guide-slide]');
+    const total = slides.length;
+    guideSlideIndex = Math.min(Math.max(guideSlideIndex, 0), total - 1);
+
+    slides.forEach((s, idx) => {
+      s.hidden = idx !== guideSlideIndex;
+    });
+    document.querySelectorAll('[data-guide-dot]').forEach((dot, idx) => {
+      dot.classList.toggle('is-active', idx === guideSlideIndex);
+    });
+
+    dom.guideStepPill.textContent = `ステップ ${guideSlideIndex + 1} / ${total}`;
+    dom.guidePrevBtn.hidden = guideSlideIndex === 0;
+    dom.guideNextBtn.hidden = guideSlideIndex === total - 1;
+    dom.guideFinishBtn.hidden = guideSlideIndex !== total - 1;
+  }
+
+  function openGuideModal(startSlide = 0) {
+    guideSlideIndex = startSlide;
+    renderGuideSlide();
+    try {
+      dom.guideDontShowAgain.checked = true;
+    } catch (_) {
+      // ignore
+    }
+    dom.guideModal.hidden = false;
+  }
+
+  function closeGuideModal() {
+    dom.guideModal.hidden = true;
+    try {
+      if (dom.guideDontShowAgain.checked) {
+        localStorage.setItem(STORAGE_GUIDE_SEEN_KEY, '1');
+      } else {
+        localStorage.removeItem(STORAGE_GUIDE_SEEN_KEY);
+      }
+    } catch (_) {
+      // ignore
+    }
+  }
+
+  function maybeShowGuideOnFirstVisit() {
+    try {
+      if (localStorage.getItem(STORAGE_GUIDE_SEEN_KEY) !== '1') {
+        openGuideModal(0);
+      }
+    } catch (_) {
+      openGuideModal(0);
+    }
   }
 
   // =========================================================
@@ -3333,6 +3440,48 @@
 
     document.querySelectorAll('[data-grade-mode]').forEach((btn) => {
       btn.addEventListener('click', () => setGradeMode(btn.dataset.gradeMode));
+    });
+
+    // Font Size Sliders (Left = smaller, Right = larger)
+    document.querySelectorAll('[data-font-scale-slider]').forEach((slider) => {
+      const capturePre = () => {
+        if (!pendingFontUndoSnapshot) {
+          pendingFontUndoSnapshot = cloneState(state);
+        }
+      };
+      slider.addEventListener('pointerdown', capturePre);
+      slider.addEventListener('keydown', capturePre);
+      slider.addEventListener('input', (e) => {
+        if (!pendingFontUndoSnapshot) pendingFontUndoSnapshot = cloneState(state);
+        setFontScaleLive(e.target.value);
+      });
+      slider.addEventListener('change', () => {
+        if (pendingFontUndoSnapshot && pendingFontUndoSnapshot.fontScale !== state.fontScale) {
+          pushUndoSnapshot(pendingFontUndoSnapshot);
+        }
+        pendingFontUndoSnapshot = null;
+        saveStateNow();
+      });
+    });
+
+    document.querySelectorAll('[data-font-scale-reset]').forEach((btn) => {
+      btn.addEventListener('click', resetFontScale);
+    });
+
+    // Onboarding Guide Modal
+    dom.topHelpBtn.addEventListener('click', () => openGuideModal(0));
+    dom.guideSkipBtn.addEventListener('click', closeGuideModal);
+    dom.guideFinishBtn.addEventListener('click', closeGuideModal);
+    dom.guidePrevBtn.addEventListener('click', () => {
+      guideSlideIndex -= 1;
+      renderGuideSlide();
+    });
+    dom.guideNextBtn.addEventListener('click', () => {
+      guideSlideIndex += 1;
+      renderGuideSlide();
+    });
+    dom.guideModal.addEventListener('click', (e) => {
+      if (e.target === dom.guideModal) closeGuideModal();
     });
 
     dom.allOneMatchBtn.addEventListener('click', () => setAllMatchCounts(1));
@@ -3699,6 +3848,25 @@
     });
 
     document.addEventListener('keydown', (e) => {
+      if (!dom.guideModal.hidden) {
+        if (e.key === 'Escape') {
+          closeGuideModal();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          if (guideSlideIndex < 2) {
+            guideSlideIndex += 1;
+            renderGuideSlide();
+          }
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          if (guideSlideIndex > 0) {
+            guideSlideIndex -= 1;
+            renderGuideSlide();
+          }
+        }
+        return;
+      }
+
       if (e.key === 'Escape') {
         if (!dom.saveAsModal.hidden) closeSaveAsModal();
         else if (!dom.resetModal.hidden) dom.resetModal.hidden = true;
@@ -3740,4 +3908,5 @@
   renderAll();
   bindEvents();
   updateSaveStatus('saved');
+  maybeShowGuideOnFirstVisit();
 })();
