@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>体育 振り返り学習カード作成 | EDU STATION</title>
-  <meta name="description" content="小学校の体育で使える振り返り学習カード作成Webアプリ。1時間2試合対応・セル結合/分解・京都市スタンダード準拠の種目別例示・A4縦横印刷＆PDF保存に対応。">
+  <meta name="description" content="小学校の体育で使える振り返り学習カード作成Webアプリ。1時間2試合対応・セル結合/分解・種目別のめあて例示・低学年ひらがな表記・A4縦横印刷＆PDF保存に対応。">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://edu-staition.github.io/pe-reflection-card/">
   <meta property="og:type" content="website">
@@ -152,31 +152,6 @@
                 </button>
               </div>
 
-              <!-- 文字の大きさスライダー（パネル内） -->
-              <div class="font-slider-box">
-                <div class="font-slider-head">
-                  <label class="font-slider-label" for="panelFontScaleSlider">文字の大きさ</label>
-                  <button type="button" class="font-scale-reset-badge" data-font-scale-reset title="タップで標準(100%)に戻す">
-                    <span data-font-scale-display>100%</span>
-                  </button>
-                </div>
-                <div class="font-slider-row">
-                  <span class="font-glyph font-glyph-sm" aria-hidden="true">あ</span>
-                  <input
-                    type="range"
-                    id="panelFontScaleSlider"
-                    class="font-range-input"
-                    min="75"
-                    max="135"
-                    step="5"
-                    value="100"
-                    data-font-scale-slider
-                    aria-label="文字の大きさ（左で小さく、右で大きく）"
-                  >
-                  <span class="font-glyph font-glyph-lg" aria-hidden="true">あ</span>
-                </div>
-              </div>
-
               <div class="chip-group chip-group-3" role="group" aria-label="キャンバス表示サイズ">
                 <button type="button" class="chip-btn chip-btn-sm" data-zoom="fit" aria-pressed="true">画面にfit</button>
                 <button type="button" class="chip-btn chip-btn-sm" data-zoom="100" aria-pressed="false">標準 100%</button>
@@ -303,7 +278,7 @@
             <section class="control-section" aria-labelledby="sec-unit-select">
               <h2 class="section-heading" id="sec-unit-select">単元（種目）を選ぶ</h2>
               <p class="helper-text">
-                種目を選ぶと、ワークシート内の「京都市スタンダード例示」が自動で切り替わります（幅跳び・高跳びは目標m欄、リレー・ハードル走は目標秒欄も連動）。
+                種目を選ぶと、シート内の「めあて・ポイントの例」が自動で切り替わります（幅跳び・高跳びは目標m欄、リレー・ハードル走は目標秒欄も連動）。
               </p>
               <div class="unit-chip-grid" id="unitChipGrid" role="group" aria-label="体育の単元選択">
                 <!-- JSで動的生成 -->
@@ -312,11 +287,11 @@
 
             <section class="control-section" aria-labelledby="sec-guide-box-ctrl">
               <div class="section-heading-row">
-                <h2 class="section-heading" id="sec-guide-box-ctrl">シート内の例示欄（京都市スタンダード）</h2>
+                <h2 class="section-heading" id="sec-guide-box-ctrl">シート内の例示欄</h2>
                 <span class="section-status" id="guideVisibleBadge">表示中</span>
               </div>
               <p class="helper-text">
-                ワークシート上部の例示欄は、挿入後もタップして自由に加筆・修正できます。
+                シート上部の例示欄は、挿入後もタップして自由に加筆・修正できます。
               </p>
               <div class="chip-group chip-group-2">
                 <button type="button" class="chip-btn chip-btn-sm" id="toggleGuideBoxBtn" aria-pressed="true">
@@ -432,16 +407,6 @@
             </section>
           </div>
         </div>
-
-        <!-- 常時表示フッター -->
-        <footer class="panel-footer">
-          <button type="button" class="action-btn" id="panelPreviewBtn">
-            👁 プレビュー
-          </button>
-          <button type="button" class="action-btn action-btn-primary" id="printBtn">
-            🖨 PDF保存 / 印刷
-          </button>
-        </footer>
       </div>
     </aside>
 
@@ -460,63 +425,54 @@
 
     <!-- 中央メインエリア（大型A4キャンバス） -->
     <main class="workspace" id="workspace">
-      <!-- 編集時・上部アクションバー -->
+      <!-- 編集時・すっきり上部アクションバー -->
       <div class="workspace-toolbar" id="editToolbar" aria-label="上部ツールバー">
         <div class="toolbar-group toolbar-left">
-          <button type="button" class="tool-btn" id="topUndoBtn" disabled title="1つ前の状態に戻す (Ctrl+Z)">
-            ↶ 元に戻す
+          <button type="button" class="tool-btn tool-btn-compact" id="topUndoBtn" disabled title="1つ前の状態に戻す (Ctrl+Z)">
+            ↶ 戻す
           </button>
-          <button type="button" class="tool-btn" id="topRedoBtn" disabled title="戻した操作をやり直す (Ctrl+Y)">
+          <button type="button" class="tool-btn tool-btn-compact" id="topRedoBtn" disabled title="戻した操作をやり直す (Ctrl+Y)">
             ↷ やり直す
           </button>
           <span class="toolbar-sep" aria-hidden="true"></span>
-          <button type="button" class="tool-btn" id="topSaveAsBtn" title="カードに名前をつけて保存">
-            💾 保存
-          </button>
-          <button type="button" class="tool-btn" id="topOpenFileBtn" title="保存したカードを開く">
-            📂 開く
-          </button>
-          <span class="toolbar-sep" aria-hidden="true"></span>
-          <!-- 文字の大きさクイックスライダー（左で小さく、右で大きく） -->
-          <div class="toolbar-font-control" title="左右にスライドして文字の大きさを調整">
+          <!-- 選択部分の文字サイズ調整（左で小さく、右で大きく＋全体そろえ） -->
+          <div class="toolbar-font-control" title="選んだ部分の文字サイズを左右スライドで調整">
+            <span class="font-target-pill" id="fontTargetLabel" title="文字サイズを変える場所">全体</span>
             <span class="font-glyph font-glyph-sm" aria-hidden="true">あ</span>
             <input
               type="range"
               id="topFontScaleSlider"
               class="font-range-input font-range-compact"
-              min="75"
-              max="135"
+              min="70"
+              max="150"
               step="5"
               value="100"
               data-font-scale-slider
-              aria-label="文字の大きさ（左で小さく、右で大きく）"
+              aria-label="選択中の文字の大きさ（左で小さく、右で大きく）"
             >
             <span class="font-glyph font-glyph-lg" aria-hidden="true">あ</span>
-            <button type="button" class="font-scale-reset-badge" data-font-scale-reset title="タップで標準(100%)に戻す">
+            <button type="button" class="font-scale-reset-badge" data-font-scale-reset title="タップで100%に戻す">
               <span data-font-scale-display>100%</span>
+            </button>
+            <button type="button" class="font-unify-btn" id="unifyFontScaleBtn" title="カード全体の文字をこの大きさにそろえる">
+              全体そろえ
             </button>
           </div>
         </div>
 
         <div class="toolbar-group toolbar-right">
-          <div class="segmented-mini" role="group" aria-label="学年表記切替">
-            <button type="button" class="seg-btn" data-grade-mode="upper" aria-pressed="true">通常</button>
-            <button type="button" class="seg-btn" data-grade-mode="lower" aria-pressed="false">低学年</button>
-          </div>
-          <div class="segmented-mini" role="group" aria-label="印刷カラー切替">
-            <button type="button" class="seg-btn" data-color-mode="mono" aria-pressed="true">モノクロ</button>
-            <button type="button" class="seg-btn" data-color-mode="color" aria-pressed="false">カラー</button>
-          </div>
-          <button type="button" class="tool-btn tool-btn-preview" id="topPreviewBtn">
-            👁 印刷プレビュー
+          <button type="button" class="tool-btn tool-btn-compact" id="topSaveAsBtn" title="名前をつけて保存（ファイル / マイリスト）">
+            💾 保存
           </button>
-          <button type="button" class="tool-btn tool-btn-primary" id="topPrintBtn">
-            🖨 PDF保存 / 印刷
+          <button type="button" class="tool-btn tool-btn-preview" id="topPreviewBtn" title="配布物そのままの見た目を確認">
+            👁 プレビュー
+          </button>
+          <button type="button" class="tool-btn tool-btn-primary" id="topPrintBtn" title="A4サイズでPDF保存または印刷">
+            🖨 印刷
           </button>
           <button type="button" class="tool-btn tool-btn-help" id="topHelpBtn" title="かんたん使い方ガイドを開く">
             ❓ 使い方
           </button>
-          <span class="toolbar-save-mini" id="toolbarSaveStatus">自動保存済み</span>
         </div>
       </div>
 
@@ -606,7 +562,7 @@
                 </div>
               </div>
 
-              <!-- 京都市スタンダード準拠：めあて・気をつけるポイントの例示枠（直接加筆修正可） -->
+              <!-- 種目別：めあて・気をつけるポイントの例示枠（直接加筆修正可） -->
               <div class="standard-guide-box" id="standardGuideBox" aria-label="めあて・気をつけるポイントの例示">
                 <div class="standard-guide-header">
                   <div
@@ -620,10 +576,10 @@
                   ></div>
                   <div class="standard-guide-actions">
                     <button type="button" class="guide-mini-btn" id="canvasReapplyGuideBtn" title="選択中の種目の標準例示に戻す">
-                      ↺ 例示リセット
+                      ↺ リセット
                     </button>
                     <button type="button" class="guide-mini-btn guide-mini-btn-hide" id="canvasHideGuideBtn" title="例示欄を非表示にする">
-                      × 非表示
+                      ×
                     </button>
                   </div>
                 </div>
@@ -635,7 +591,7 @@
                   aria-multiline="true"
                   aria-label="めあて・気をつけるポイントの例示本文"
                   data-guide-field="body"
-                  data-placeholder="種目を選ぶと京都市スタンダードにもとづく例示が入ります（自由に加筆・修正できます）"
+                  data-placeholder="種目を選ぶとめあてやポイントの例が入ります（自由に加筆・修正できます）"
                 ></div>
               </div>
             </header>
@@ -786,7 +742,7 @@
           <div class="guide-point-item">
             <span class="guide-num">2</span>
             <div class="guide-point-text">
-              <strong>「単元」</strong> タブで種目をえらぶと、<strong>京都市スタンダードの例示</strong> も自動で入ります
+              <strong>「単元」</strong> タブで種目をえらぶと、<strong>種目ごとのめあて例</strong> も自動で入ります
             </div>
           </div>
         </div>
@@ -827,11 +783,11 @@
         <div class="guide-feature-grid">
           <div class="guide-feature-card">
             <div class="gf-title">🔤 低学年モード（ひらがな）</div>
-            <div class="gf-desc">上の「低学年」ボタンで、ぜんぶやさしいひらがな表記に変わります</div>
+            <div class="gf-desc">左の「基本」にある「低学年」ボタンで、ぜんぶやさしいひらがな表記に変わります</div>
           </div>
           <div class="guide-feature-card">
             <div class="gf-title">🔠 文字サイズ・マスの幅調整</div>
-            <div class="gf-desc">上の「あ━あ」スライダーで文字サイズ変更、表の線を動かして幅・高さ調整もOK</div>
+            <div class="gf-desc">選んだ枠の文字サイズを上のスライダーで変更（「全体そろえ」もOK）。表の線を動かして幅・高さも調整できます</div>
           </div>
           <div class="guide-feature-card">
             <div class="gf-title">🧩 1時間2試合・セル結合・パーツ追加</div>

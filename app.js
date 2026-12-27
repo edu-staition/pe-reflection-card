@@ -6,8 +6,8 @@
   const STORAGE_GUIDE_SEEN_KEY = 'pe_reflection_card_guide_seen_v1';
   const MAX_HOURS = 8;
   const MIN_HOURS = 4;
-  const MIN_FONT_SCALE = 75;
-  const MAX_FONT_SCALE = 135;
+  const MIN_FONT_SCALE = 70;
+  const MAX_FONT_SCALE = 150;
   const MAX_UNDO = 35;
   const DRAG_MIME = 'application/x-pe-card-drag';
 
@@ -16,7 +16,7 @@
   const DEFAULT_EVAL_STAR = '☆ ☆ ☆';
 
   // =========================================================
-  // Catalogs (京都市スタンダード 5・6年 + 低学年ひらがな版)
+  // Catalogs (種目別めあて・ポイント例示 + 低学年ひらがな版)
   // =========================================================
 
   const COLUMN_DEFS = {
@@ -404,6 +404,7 @@
       colorMode: 'mono',
       gradeMode: lower ? 'lower' : 'upper',
       fontScale: 100,
+      partFontScales: {},
       hourCount: 6,
       zoom: 'fit',
       panelCollapsed: false,
@@ -644,6 +645,13 @@
     base.colorMode = raw.colorMode === 'color' ? 'color' : 'mono';
     base.gradeMode = gradeMode;
     base.fontScale = sanitizePositiveNumber(raw.fontScale, MIN_FONT_SCALE, MAX_FONT_SCALE) || 100;
+    base.partFontScales = {};
+    if (raw.partFontScales && typeof raw.partFontScales === 'object') {
+      for (const [k, v] of Object.entries(raw.partFontScales)) {
+        const cleanV = sanitizePositiveNumber(v, MIN_FONT_SCALE, MAX_FONT_SCALE);
+        if (cleanV) base.partFontScales[k] = Math.round(cleanV);
+      }
+    }
     const hc = Number(raw.hourCount);
     base.hourCount = Number.isInteger(hc) && hc >= MIN_HOURS && hc <= MAX_HOURS ? hc : 6;
     base.zoom = ['fit', '100', '120'].includes(raw.zoom) ? raw.zoom : 'fit';
@@ -775,6 +783,7 @@
   let selectedCell = null;
   let selectedColId = null;
   let lastEditableTarget = null;
+  let activeFontTarget = null; // { key: string, label: string } | null
   let isPrintPreview = false;
   let activeDrag = null;
   let fileDragCounter = 0;
@@ -821,13 +830,13 @@
     panelOpenFileBtn: document.getElementById('panelOpenFileBtn'),
     myListCountBadge: document.getElementById('myListCountBadge'),
     myListContainer: document.getElementById('myListContainer'),
-    panelPreviewBtn: document.getElementById('panelPreviewBtn'),
-    printBtn: document.getElementById('printBtn'),
     resetBtn: document.getElementById('resetBtn'),
     topUndoBtn: document.getElementById('topUndoBtn'),
     topRedoBtn: document.getElementById('topRedoBtn'),
     topSaveAsBtn: document.getElementById('topSaveAsBtn'),
-    topOpenFileBtn: document.getElementById('topOpenFileBtn'),
+    fontTargetLabel: document.getElementById('fontTargetLabel'),
+    topFontScaleSlider: document.getElementById('topFontScaleSlider'),
+    unifyFontScaleBtn: document.getElementById('unifyFontScaleBtn'),
     topPreviewBtn: document.getElementById('topPreviewBtn'),
     topPrintBtn: document.getElementById('topPrintBtn'),
     topHelpBtn: document.getElementById('topHelpBtn'),
@@ -930,16 +939,13 @@
     if (mode === 'saving') {
       dom.saveStatus.textContent = '保存中...';
       dom.saveStatus.classList.add('is-saving');
-      dom.toolbarSaveStatus.textContent = '保存中...';
     } else if (mode === 'error') {
       dom.saveStatus.textContent = '保存エラー';
       dom.saveStatus.classList.remove('is-saving');
-      dom.toolbarSaveStatus.textContent = '保存エラー';
     } else {
       const label = `自動保存済み (${formatTime(new Date())})`;
       dom.saveStatus.textContent = label;
       dom.saveStatus.classList.remove('is-saving');
-      dom.toolbarSaveStatus.textContent = label;
     }
   }
 
@@ -1692,6 +1698,7 @@
     pushUndoSnapshot();
     mergeTwoCells(info.col, info.rowIndex, info.nextIndex);
     renderTable();
+    applyAllPartFontScales();
     selectMergeableCell(info.colId, info.rowIndex, false);
     saveStateNow();
   }
@@ -1722,6 +1729,7 @@
       info.col.cells[k].text = defaultText;
     }
     renderTable();
+    applyAllPartFontScales();
     selectMergeableCell(info.colId, info.rowIndex, false);
     saveStateNow();
   }
@@ -2278,13 +2286,7 @@
       btn.setAttribute('aria-pressed', String(btn.dataset.reflectMode === state.reflectInsertMode));
     });
 
-    const scaleVal = String(state.fontScale || 100);
-    document.querySelectorAll('[data-font-scale-slider]').forEach((input) => {
-      if (input.value !== scaleVal) input.value = scaleVal;
-    });
-    document.querySelectorAll('[data-font-scale-display]').forEach((el) => {
-      el.textContent = `${scaleVal}%`;
-    });
+    syncFontSliderUI();
 
     let doubleCount = 0;
     for (let i = 0; i < state.hourCount; i += 1) {
@@ -2514,6 +2516,7 @@
     // Column 0: Hour header (with right-edge resize handle)
     const thHour = document.createElement('th');
     thHour.scope = 'col';
+    thHour.dataset.fontKey = 'hourHeader';
     const hourThEditor = createEditableDiv({
       text: state.hourHeader,
       className: 'th-editor',
@@ -2534,13 +2537,14 @@
       th.draggable = true;
       th.dataset.colId = col.id;
       th.dataset.colIdx = String(colIdx);
+      th.dataset.fontKey = `colHeader:${col.id}`;
 
       const inner = document.createElement('div');
       inner.className = 'th-inner';
 
       const handle = document.createElement('span');
       handle.className = 'col-drag-handle';
-      handle.textContent = '⋮⋮ 移動・編集';
+      handle.textContent = '⋮⋮';
       handle.setAttribute('aria-hidden', 'true');
       inner.appendChild(handle);
 
@@ -2590,7 +2594,7 @@
           const hourEditor = createEditableDiv({
             text: hourData.label,
             className: 'cell-editor hour-label-editor',
-            attrs: { hourLabel: h },
+            attrs: { hourLabel: h, fontKey: `hourLabel:${h}` },
           });
           hourEditor.setAttribute('aria-label', `${h + 1}時間目の見出し`);
           inner.appendChild(hourEditor);
@@ -2636,7 +2640,7 @@
               createEditableDiv({
                 text: col.matchCells[h][m],
                 placeholder: ph,
-                attrs: { matchCol: col.id, matchHour: h, matchIdx: m },
+                attrs: { matchCol: col.id, matchHour: h, matchIdx: m, fontKey: `match:${col.id}:${h}:${m}` },
               })
             );
             td.appendChild(wrap);
@@ -2655,6 +2659,7 @@
           td.className = `cell-mergeable cell-${col.type}`;
           td.dataset.mergeCol = col.id;
           td.dataset.mergeRow = String(h);
+          td.dataset.fontKey = `cell:${col.id}:${h}`;
 
           const visualRowSpan = computeVisualRowSpan(h, cellData.span);
           if (visualRowSpan > 1) td.rowSpan = visualRowSpan;
@@ -2695,6 +2700,7 @@
     }
 
     applyRowHeightsToDom();
+    applyAllPartFontScales();
 
     if (selectedCell) {
       if (getMergeCellInfo(selectedCell.colId, selectedCell.rowIndex)) updateCellSelectionUI();
@@ -2733,7 +2739,7 @@
         text: blk.title,
         placeholder: lower ? def.titleLower : def.title,
         className: 'block-title-editor',
-        attrs: { blockTitle: blk.id },
+        attrs: { blockTitle: blk.id, fontKey: `blockTitle:${blk.id}` },
       });
       titleEditor.setAttribute('aria-label', `${blk.title}の見出し`);
       header.appendChild(titleEditor);
@@ -2751,7 +2757,7 @@
         text: blk.body,
         placeholder: lower ? def.placeholderLower : def.placeholder,
         className: 'block-body-editor',
-        attrs: { blockBody: blk.id },
+        attrs: { blockBody: blk.id, fontKey: `blockBody:${blk.id}` },
       });
       bodyEditor.setAttribute('aria-multiline', 'true');
       bodyEditor.setAttribute('aria-label', `${blk.title}の入力欄`);
@@ -2767,6 +2773,7 @@
       box.appendChild(resizeHandle);
       dom.sheetBlocksArea.appendChild(box);
     });
+    applyAllPartFontScales();
   }
 
   function renderAll() {
@@ -2782,6 +2789,8 @@
     renderHeaderFields();
     renderTable();
     renderBlocks();
+    applyAllPartFontScales();
+    syncFontSliderUI();
     updateCellSelectionUI();
     updateColSelectionUI();
     updateUndoRedoButtons();
@@ -3073,30 +3082,169 @@
   }
 
   // =========================================================
-  // Font Scale Slider & Beginner Onboarding Guide Modal
+  // Selected-Part Font Size Slider & Unify All + Onboarding Guide
   // =========================================================
+
+  function ensureStaticFontKeys() {
+    dom.unitTitle.dataset.fontKey = 'header:unitTitle';
+    const studentBox = dom.a4Sheet.querySelector('.student-info-box');
+    if (studentBox) studentBox.dataset.fontKey = 'header:studentInfo';
+    dom.standardGuideTitle.dataset.fontKey = 'guide:title';
+    dom.standardGuideBody.dataset.fontKey = 'guide:body';
+  }
+
+  function applyAllPartFontScales() {
+    ensureStaticFontKeys();
+    const map = state.partFontScales || {};
+    dom.a4Sheet.querySelectorAll('[data-font-key]').forEach((el) => {
+      const key = el.dataset.fontKey;
+      const val = map[key];
+      if (val) {
+        el.style.setProperty('--part-font-scale', String(val / 100));
+      } else {
+        el.style.removeProperty('--part-font-scale');
+      }
+    });
+  }
+
+  function getActiveFontScaleValue() {
+    if (activeFontTarget && state.partFontScales && state.partFontScales[activeFontTarget.key]) {
+      return state.partFontScales[activeFontTarget.key];
+    }
+    return state.fontScale || 100;
+  }
+
+  function syncFontSliderUI() {
+    const val = getActiveFontScaleValue();
+    document.querySelectorAll('[data-font-scale-slider]').forEach((input) => {
+      if (Number(input.value) !== val) input.value = String(val);
+    });
+    document.querySelectorAll('[data-font-scale-display]').forEach((el) => {
+      el.textContent = `${val}%`;
+    });
+    if (dom.fontTargetLabel) {
+      if (activeFontTarget) {
+        dom.fontTargetLabel.textContent = activeFontTarget.label;
+        dom.fontTargetLabel.classList.add('is-specific');
+        dom.fontTargetLabel.title = `選択中：${activeFontTarget.label}（この部分だけ文字サイズを変更）`;
+      } else {
+        dom.fontTargetLabel.textContent = '全体';
+        dom.fontTargetLabel.classList.remove('is-specific');
+        dom.fontTargetLabel.title = '枠を選ぶとその部分だけ変更できます（未選択時は全体）';
+      }
+    }
+  }
+
+  function setActiveFontTarget(target) {
+    activeFontTarget = target;
+    syncFontSliderUI();
+  }
 
   function setFontScaleLive(nextScale) {
     const clamped = Math.min(Math.max(Math.round(Number(nextScale) || 100), MIN_FONT_SCALE), MAX_FONT_SCALE);
-    state.fontScale = clamped;
-    dom.a4Sheet.style.setProperty('--sheet-font-scale', String(clamped / 100));
-    document.querySelectorAll('[data-font-scale-slider]').forEach((input) => {
-      if (Number(input.value) !== clamped) input.value = String(clamped);
-    });
-    document.querySelectorAll('[data-font-scale-display]').forEach((el) => {
-      el.textContent = `${clamped}%`;
-    });
+    if (activeFontTarget) {
+      if (!state.partFontScales) state.partFontScales = {};
+      state.partFontScales[activeFontTarget.key] = clamped;
+      const el = dom.a4Sheet.querySelector(`[data-font-key="${CSS.escape(activeFontTarget.key)}"]`);
+      if (el) el.style.setProperty('--part-font-scale', String(clamped / 100));
+    } else {
+      state.fontScale = clamped;
+      dom.a4Sheet.style.setProperty('--sheet-font-scale', String(clamped / 100));
+    }
+    syncFontSliderUI();
     if (selectedCell) updateCellSelectionUI();
     if (selectedColId) updateColSelectionUI();
     scheduleSave();
   }
 
   function resetFontScale() {
+    const current = getActiveFontScaleValue();
+    if (activeFontTarget) {
+      const hasOverride = state.partFontScales && activeFontTarget.key in state.partFontScales;
+      if (!hasOverride && current === 100) return;
+      pushUndoSnapshot();
+      if (state.fontScale === 100) {
+        delete state.partFontScales[activeFontTarget.key];
+      } else {
+        state.partFontScales[activeFontTarget.key] = 100;
+      }
+      applyAllPartFontScales();
+      syncFontSliderUI();
+      saveStateNow();
+      showToast(`「${activeFontTarget.label}」の文字サイズを 100% に戻しました`);
+      return;
+    }
     if (state.fontScale === 100) return;
     pushUndoSnapshot();
-    setFontScaleLive(100);
+    state.fontScale = 100;
+    dom.a4Sheet.style.setProperty('--sheet-font-scale', '1');
+    syncFontSliderUI();
     saveStateNow();
-    showToast('文字の大きさを標準（100%）に戻しました');
+    showToast('全体の文字サイズを標準（100%）に戻しました');
+  }
+
+  function unifyAllFontScales() {
+    const targetVal = getActiveFontScaleValue();
+    pushUndoSnapshot();
+    state.fontScale = targetVal;
+    state.partFontScales = {};
+    dom.a4Sheet.style.setProperty('--sheet-font-scale', String(targetVal / 100));
+    applyAllPartFontScales();
+    syncFontSliderUI();
+    if (selectedCell) updateCellSelectionUI();
+    if (selectedColId) updateColSelectionUI();
+    saveStateNow();
+    showToast(`カード全体の文字サイズを ${targetVal}% にそろえました`);
+  }
+
+  function resolveFontTargetFromElement(el) {
+    if (!el || !(el instanceof HTMLElement)) return null;
+    if (el.dataset.field === 'unitTitle') return { key: 'header:unitTitle', label: '単元名' };
+    if (el.closest('.student-info-box')) return { key: 'header:studentInfo', label: '年・組・名前' };
+    if (el.dataset.guideField === 'title') return { key: 'guide:title', label: '例示の見出し' };
+    if (el.dataset.guideField === 'body') return { key: 'guide:body', label: '例示の本文' };
+    if (el.dataset.hourHeader === 'true') return { key: 'hourHeader', label: '時間の見出し' };
+    if (el.dataset.hourLabel !== undefined) {
+      const h = Number(el.dataset.hourLabel);
+      return { key: `hourLabel:${h}`, label: `${h + 1}時間目` };
+    }
+    if (el.dataset.colHeaderId) {
+      const col = getColumnById(el.dataset.colHeaderId);
+      const name = col ? col.label.split('\n')[0] : '列';
+      return { key: `colHeader:${el.dataset.colHeaderId}`, label: `見出し・${name}` };
+    }
+    const th = el.closest('th[data-col-id]');
+    if (th) {
+      const col = getColumnById(th.dataset.colId);
+      const name = col ? col.label.split('\n')[0] : '列';
+      return { key: `colHeader:${th.dataset.colId}`, label: `見出し・${name}` };
+    }
+    const mergeTd = el.closest('td.cell-mergeable');
+    if (mergeTd) {
+      const colId = mergeTd.dataset.mergeCol;
+      const rowIdx = Number(mergeTd.dataset.mergeRow);
+      const col = getColumnById(colId);
+      const name = col ? col.label.split('\n')[0] : 'セル';
+      return { key: `cell:${colId}:${rowIdx}`, label: `${rowIdx + 1}時間目・${name}` };
+    }
+    const matchEd = el.closest('[data-match-col]');
+    if (matchEd) {
+      const colId = matchEd.dataset.matchCol;
+      const h = Number(matchEd.dataset.matchHour);
+      const m = Number(matchEd.dataset.matchIdx);
+      const col = getColumnById(colId);
+      const name = col ? col.label.split('\n')[0] : '試合';
+      return { key: `match:${colId}:${h}:${m}`, label: `${h + 1}時間目・${name}` };
+    }
+    if (el.dataset.blockTitle) {
+      const blk = state.blocks.find((b) => b.id === el.dataset.blockTitle);
+      return { key: `blockTitle:${el.dataset.blockTitle}`, label: `${(blk && blk.title) || 'ブロック'}見出し` };
+    }
+    if (el.dataset.blockBody) {
+      const blk = state.blocks.find((b) => b.id === el.dataset.blockBody);
+      return { key: `blockBody:${el.dataset.blockBody}`, label: (blk && blk.title) || 'コメント欄' };
+    }
+    return null;
   }
 
   function renderGuideSlide() {
@@ -3456,8 +3604,11 @@
         setFontScaleLive(e.target.value);
       });
       slider.addEventListener('change', () => {
-        if (pendingFontUndoSnapshot && pendingFontUndoSnapshot.fontScale !== state.fontScale) {
-          pushUndoSnapshot(pendingFontUndoSnapshot);
+        if (pendingFontUndoSnapshot) {
+          const changed =
+            pendingFontUndoSnapshot.fontScale !== state.fontScale ||
+            JSON.stringify(pendingFontUndoSnapshot.partFontScales) !== JSON.stringify(state.partFontScales);
+          if (changed) pushUndoSnapshot(pendingFontUndoSnapshot);
         }
         pendingFontUndoSnapshot = null;
         saveStateNow();
@@ -3467,6 +3618,10 @@
     document.querySelectorAll('[data-font-scale-reset]').forEach((btn) => {
       btn.addEventListener('click', resetFontScale);
     });
+
+    if (dom.unifyFontScaleBtn) {
+      dom.unifyFontScaleBtn.addEventListener('click', unifyAllFontScales);
+    }
 
     // Onboarding Guide Modal
     dom.topHelpBtn.addEventListener('click', () => openGuideModal(0));
@@ -3516,7 +3671,6 @@
       dom.jsonFileInput.value = '';
       dom.jsonFileInput.click();
     };
-    dom.topOpenFileBtn.addEventListener('click', openFilePicker);
     dom.panelOpenFileBtn.addEventListener('click', openFilePicker);
     dom.jsonFileInput.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
@@ -3524,11 +3678,9 @@
     });
 
     dom.topPreviewBtn.addEventListener('click', () => setPrintPreview(true));
-    dom.panelPreviewBtn.addEventListener('click', () => setPrintPreview(true));
     dom.exitPreviewBtn.addEventListener('click', () => setPrintPreview(false));
 
     dom.topPrintBtn.addEventListener('click', triggerPrintPdf);
-    dom.printBtn.addEventListener('click', triggerPrintPdf);
     dom.previewPrintBtn.addEventListener('click', triggerPrintPdf);
 
     // Save As Modal
@@ -3745,6 +3897,11 @@
         pendingTextUndoSnapshot = cloneState(state);
       }
 
+      const fontTarget = resolveFontTargetFromElement(el);
+      if (fontTarget) {
+        setActiveFontTarget(fontTarget);
+      }
+
       if (el.dataset.guideField === 'body') {
         lastEditableTarget = { kind: 'guideBody' };
         clearAllSelections();
@@ -3792,8 +3949,15 @@
     dom.recordThead.addEventListener('click', (e) => {
       if (e.target.closest('.col-resize-handle')) return;
       const th = e.target.closest('th.th-draggable');
-      if (!th) { clearAllSelections(); return; }
+      if (!th) {
+        const fontTarget = resolveFontTargetFromElement(e.target);
+        if (fontTarget) setActiveFontTarget(fontTarget);
+        clearAllSelections();
+        return;
+      }
       selectColumnHeader(th.dataset.colId);
+      const fontTarget = resolveFontTargetFromElement(th);
+      if (fontTarget) setActiveFontTarget(fontTarget);
     });
 
     dom.recordTbody.addEventListener('click', (e) => {
@@ -3810,8 +3974,12 @@
         const rowIndex = Number(td.dataset.mergeRow);
         const tappedEditor = Boolean(e.target.closest('.cell-editor'));
         selectMergeableCell(colId, rowIndex, !tappedEditor);
+        const fontTarget = resolveFontTargetFromElement(td);
+        if (fontTarget) setActiveFontTarget(fontTarget);
         return;
       }
+      const fontTarget = resolveFontTargetFromElement(e.target);
+      if (fontTarget) setActiveFontTarget(fontTarget);
       clearAllSelections();
     });
 
@@ -3844,6 +4012,15 @@
         !e.target.closest('#controlPanel')
       ) {
         clearAllSelections();
+      }
+
+      // Reset font target back to "全体" when clicking empty workspace background
+      if (
+        !e.target.closest('#a4Sheet') &&
+        !e.target.closest('.toolbar-font-control') &&
+        !e.target.closest('#controlPanel')
+      ) {
+        setActiveFontTarget(null);
       }
     });
 
